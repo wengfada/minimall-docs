@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🗺️ MiniMall 项目地图 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="minimall">🗺️ MiniMall 项目地图</h1>
+<blockquote>
+<p>本文件是整个项目的"导航指南"。</p>
+<p>遇到「这个文件是干什么的？」「这个文件跟那个文件啥关系？」「我应该先写哪个？」等问题时，来这里查。</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、整体架构</h2>
+<div class="codehilite"><pre><span></span><code>┌──────────────────────────────────────────────────────────────────┐
+│                        Gateway (8080)                            │
+│                    Spring Cloud Gateway                          │
+│                    路由转发 + 鉴权过滤器                           │
+└──────┬──────────────┬──────────────┬──────────────┬──────────────┘
+       │              │              │              │
+       ▼              ▼              ▼              ▼
+┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐
+│  User      │ │  Product   │ │  Order     │ │  Payment   │
+│  Service   │ │  Service   │ │  Service   │ │  Service   │
+│  (8081)    │ │  (8082)    │ │  (8083)    │ │  (8084)    │
+├────────────┤ ├────────────┤ ├────────────┤ ├────────────┤
+│ H2 内存库  │ │ H2 内存库  │ │ H2 内存库  │ │ H2 内存库  │
+│ user_db    │ │ prod_db    │ │ order_db   │ │ pay_db     │
+└────────────┘ └────────────┘ └────────────┘ └────────────┘
+       │              │              │
+       └──────┬───────┘              │
+              │ (远程调用)            │
+              ▼                      ▼
+       ┌──────────────────────────────────────┐
+       │    Nacos 注册中心 (8848)              │
+       │    服务注册、心跳检测、服务发现          │
+       └──────────────────────────────────────┘
+              │
+              ▼
+       ┌──────────────────────────────────────┐
+       │    Zipkin 链路追踪 (9411)             │
+       │    请求调用链可视化                    │
+       └──────────────────────────────────────┘
+</code></pre></div>
+
+<h3 id="_2">数据流（一次完整购买）</h3>
+<div class="codehilite"><pre><span></span><code>用户 → Gateway(8080) → Order Service(8083)
+                           ├── Feign→ User Service(8081)  # 查用户是否存在
+                           ├── Feign→ Product Service(8082) # 查商品、扣库存
+                           └── Feign→ Payment Service(8084) # 发起支付
+                                              └── Callback→ Order Service(8083) # 更新订单状态
+</code></pre></div>
+
+<hr />
+<h2 id="_3">二、模块依赖关系</h2>
+<div class="codehilite"><pre><span></span><code>minimall (父工程)
+ ├── minimall-common (公共模块：DTO + Result)
+ │    ├── user-service 依赖它     ← 返回 Result&lt;UserDTO&gt;
+ │    ├── product-service 依赖它  ← 返回 Result&lt;ProductDTO&gt;
+ │    ├── order-service 依赖它    ← 返回 Result&lt;OrderDTO, UserDTO, ProductDTO, PaymentDTO&gt;
+ │    ├── payment-service 依赖它  ← 返回 Result&lt;PaymentDTO&gt;
+ │    └── gateway 依赖它          ← 网关也会用到 Result
+ │
+ ├── user-service (端口 8081)
+ │    └── 被 order-service 通过 Feign 调用
+ │
+ ├── product-service (端口 8082)
+ │    └── 被 order-service 通过 Feign 调用
+ │
+ ├── order-service (端口 8083)
+ │    ├── Feign → user-service    查用户
+ │    ├── Feign → product-service 查商品、扣库存
+ │    └── Feign → payment-service 发起支付
+ │
+ ├── payment-service (端口 8084)
+ │    └── RestTemplate → order-service 支付回调
+ │
+ └── gateway (端口 8080)
+      ├── 路由 → user-service
+      ├── 路由 → product-service
+      ├── 路由 → order-service
+      └── 路由 → payment-service
+</code></pre></div>
+
+<hr />
+<h2 id="_4">三、端口速查</h2>
+<table>
+<thead>
+<tr>
+<th>服务</th>
+<th>端口</th>
+<th>访问地址</th>
+<th>说���</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway</td>
+<td>8080</td>
+<td>http://localhost:8080</td>
+<td>统一入口，对外暴露</td>
+</tr>
+<tr>
+<td>user-service</td>
+<td>8081</td>
+<td>http://localhost:8081</td>
+<td>用户管理</td>
+</tr>
+<tr>
+<td>product-service</td>
+<td>8082</td>
+<td>http://localhost:8082</td>
+<td>商品管理</td>
+</tr>
+<tr>
+<td>order-service</td>
+<td>8083</td>
+<td>http://localhost:8083</td>
+<td>订单管理</td>
+</tr>
+<tr>
+<td>payment-service</td>
+<td>8084</td>
+<td>http://localhost:8084</td>
+<td>支付处理</td>
+</tr>
+<tr>
+<td>Nacos</td>
+<td>8848</td>
+<td>http://localhost:8848/nacos</td>
+<td>服务注册中心（docker）</td>
+</tr>
+<tr>
+<td>Zipkin</td>
+<td>9411</td>
+<td>http://localhost:9411</td>
+<td>链路追踪（docker）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_5">四、按模块文件详解</h2>
+<h3 id="minimall_1">📁 父工程 minimall/</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>被谁用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>统管所有子模块的版本号（Spring Boot 3.1.7, Spring Cloud 2022.0.4, Alibaba 2022.0.0.0），定义 7 个子模块</td>
+<td>所有子模块</td>
+</tr>
+</tbody>
+</table>
+<p><strong>创建时机：</strong> Level 1（整个项目的起点）</p>
+<hr />
+<h3 id="minimall-common">📁 公共模块 minimall-common/</h3>
+<p>纯工具模块，<strong>没有启动类，没有业务代码</strong>。所有服务都会依赖它。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>只声明依赖，没有 spring-boot-maven-plugin（因为它不是一个可启动的服务）</td>
+<td>无额外依赖</td>
+</tr>
+<tr>
+<td><strong>Result.java</strong></td>
+<td>统一 API 包裹格式，所有接口返回 <code>Result.success(data)</code> 或 <code>Result.error(msg)</code></td>
+<td><code>code/message/data</code> 三个字段</td>
+</tr>
+<tr>
+<td><strong>UserDTO.java</strong></td>
+<td>用户数据传输对象（不暴露密码字段给前端）</td>
+<td>id, username, email</td>
+</tr>
+<tr>
+<td><strong>ProductDTO.java</strong></td>
+<td>商品数据传输对象</td>
+<td>id, name, price, stock</td>
+</tr>
+<tr>
+<td><strong>PaymentDTO.java</strong></td>
+<td>支付数据传输对象</td>
+<td>id, orderId, amount, status</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键关系：</strong><br />
+- Controller 返回 <code>Result&lt;UserDTO&gt;</code>，Feign 客户端也接收 <code>Result&lt;UserDTO&gt;</code><br />
+- Service 层把 Entity 转成 DTO，避免把数据库字段（如密码）暴露出去</p>
+<p><strong>创建时机：</strong> Level 1（先于所有业务服务创建）</p>
+<hr />
+<h3 id="user-service-8081">📁 user-service（端口 8081）</h3>
+<p>功能：注册、登录、查用户信息。<strong>被 order-service 依赖</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键代码/关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>依赖 spring-boot-starter-web + jpa + h2 + common + nacos + tracing</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>UserApplication.java</strong></td>
+<td>启动类</td>
+<td><code>@SpringBootApplication</code></td>
+</tr>
+<tr>
+<td><strong>entity/User.java</strong></td>
+<td>用户实体，对应 <code>users</code> 表</td>
+<td>字段: id, username, password, email</td>
+</tr>
+<tr>
+<td><strong>repository/UserRepository.java</strong></td>
+<td>数据库操作</td>
+<td><code>extends JpaRepository&lt;User, Long&gt;</code> + <code>findByUsername()</code></td>
+</tr>
+<tr>
+<td><strong>service/UserService.java</strong></td>
+<td>业务逻辑：注册校验、登录校验、查用户（Entity→DTO）</td>
+<td>依赖 UserRepository</td>
+</tr>
+<tr>
+<td><strong>controller/UserController.java</strong></td>
+<td>REST 接口：POST register, POST login, GET <code>/{id}</code></td>
+<td>依赖 UserService，返回 <code>Result&lt;UserDTO&gt;</code></td>
+</tr>
+<tr>
+<td><strong>application.yml</strong></td>
+<td>默认配置：端口 8081，H2 内存库 user_db</td>
+<td>nacos 和 tracing 默认关闭</td>
+</tr>
+<tr>
+<td><strong>application-nacos.yml</strong></td>
+<td>Nacos 配置（Level 2 开始使用）</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-tracing.yml</strong></td>
+<td>Zipkin 链路追踪配置（Level 7 使用）</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>文件调用链：</strong></p>
+<div class="codehilite"><pre><span></span><code>Controller → Service → Repository → Entity → H2
+                                      ↓
+                                    Entity → DTO → 返回给调用方
+</code></pre></div>
+
+<p><strong>创建时机：</strong> Level 1</p>
+<hr />
+<h3 id="product-service-8082">📁 product-service（端口 8082）</h3>
+<p>功能：商品列表查询、详情、扣库存。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键代码/关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>依赖同上</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>ProductApplication.java</strong></td>
+<td>启动类</td>
+<td><code>@SpringBootApplication</code></td>
+</tr>
+<tr>
+<td><strong>entity/Product.java</strong></td>
+<td>商品实体，对应 <code>products</code> 表</td>
+<td>字段: id, name, price, stock</td>
+</tr>
+<tr>
+<td><strong>repository/ProductRepository.java</strong></td>
+<td>数据库操作</td>
+<td><code>extends JpaRepository&lt;Product, Long&gt;</code></td>
+</tr>
+<tr>
+<td><strong>service/ProductService.java</strong></td>
+<td>业务逻辑：列表查询、扣库存（含库存不足检查）</td>
+<td>依赖 ProductRepository</td>
+</tr>
+<tr>
+<td><strong>controller/ProductController.java</strong></td>
+<td>REST 接口：GET list, GET <code>/{id}</code>, PUT <code>/{id}/deduct</code></td>
+<td>依赖 ProductService，返回 <code>Result&lt;ProductDTO&gt;</code></td>
+</tr>
+<tr>
+<td><strong>config/DataInitializer.java</strong></td>
+<td>启动时预置 4 个商品数据（微积分课本、Java书、键盘、电竞椅）</td>
+<td><code>CommandLineRunner</code></td>
+</tr>
+<tr>
+<td><strong>application.yml</strong></td>
+<td>端口 8082，H2 内存库 prod_db</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-nacos.yml</strong></td>
+<td>Nacos 配置</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-tracing.yml</strong></td>
+<td>链路追踪配置</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>文件调用链：</strong></p>
+<div class="codehilite"><pre><span></span><code>Controller → Service → Repository → Entity → H2
+                              ↓
+                        DataInitializer → 预置数据
+</code></pre></div>
+
+<p><strong>创建时机：</strong> Level 1</p>
+<hr />
+<h3 id="order-service-8083">📁 order-service（端口 8083）</h3>
+<p>功能：创建订单（会调 user/product/payment 三个服务）。<strong>整��项目中最核心的服务。</strong> 也是最复杂的模块。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键代码/关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>依赖 feign + loadbalancer + resilience4j + nacos + tracing</td>
+<td>比 user-service 多依赖：feign、resilience4j</td>
+</tr>
+<tr>
+<td><strong>OrderApplication.java</strong></td>
+<td>启动类 + 开启 Feign</td>
+<td><code>@SpringBootApplication @EnableFeignClients</code></td>
+</tr>
+<tr>
+<td><strong>entity/Order.java</strong></td>
+<td>订单实体，对应 <code>orders</code> 表</td>
+<td>字段: id, userId, productId, qty, totalAmount, status(UNPAID/PAID/CANCELLED), createTime</td>
+</tr>
+<tr>
+<td><strong>repository/OrderRepository.java</strong></td>
+<td>数据库操作</td>
+<td><code>extends JpaRepository&lt;Order, Long&gt;</code> + <code>findByUserId()</code></td>
+</tr>
+<tr>
+<td><strong>service/OrderService.java</strong></td>
+<td>核心业务：6步创建订单</td>
+<td>依赖 Repository + 3个FeignClient</td>
+</tr>
+<tr>
+<td><strong>controller/OrderController.java</strong></td>
+<td>REST 接口：POST create, GET <code>/{id}</code>, GET <code>/user/{userId}</code>, PUT <code>/{id}/pay</code></td>
+<td>依赖 OrderService</td>
+</tr>
+<tr>
+<td><strong>client/UserClient.java</strong></td>
+<td>Feign 接口</td>
+<td><code>@FeignClient("user-service")</code> → GET <code>/api/user/{id}</code></td>
+</tr>
+<tr>
+<td><strong>client/ProductClient.java</strong></td>
+<td>Feign 接口</td>
+<td><code>@FeignClient("product-service")</code> → GET <code>/api/products/{id}</code>, PUT <code>/api/products/{id}/deduct</code></td>
+</tr>
+<tr>
+<td><strong>client/PaymentClient.java</strong></td>
+<td>Feign 接口</td>
+<td><code>@FeignClient("payment-service")</code> → POST <code>/api/payments</code></td>
+</tr>
+<tr>
+<td><strong>application.yml</strong></td>
+<td>端口 8083 + Resilience4j 配置（滑动窗口=10，失败率阈值=50%，熔断持续时间=10s）</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-nacos.yml</strong></td>
+<td>Nacos 配置</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-tracing.yml</strong></td>
+<td>链路追踪配置</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>核心业务流程（OrderService.createOrder）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">UserClient</span><span class="mf">.</span><span class="kr">get</span><span class="n">UserById</span><span class="p">(</span><span class="n">userId</span><span class="p">)</span><span class="w">      </span><span class="err">→</span><span class="w"> </span><span class="n">验证用户存在</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">ProductClient</span><span class="mf">.</span><span class="kr">get</span><span class="n">ProductById</span><span class="p">(</span><span class="n">prodId</span><span class="p">)</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">获取商品信息</span><span class="err">、</span><span class="n">计算总价</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">检查库存是否足够</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">ProductClient</span><span class="mf">.</span><span class="n">deductStock</span><span class="p">(</span><span class="n">prodId</span><span class="p">)</span><span class="w">    </span><span class="err">→</span><span class="w"> </span><span class="n">扣库存</span>
+<span class="mf">5.</span><span class="w"> </span><span class="ow">or</span><span class="n">derRepository</span><span class="mf">.</span><span class="kr">save</span><span class="p">(</span><span class="ow">or</span><span class="n">der</span><span class="p">)</span><span class="w">          </span><span class="err">→</span><span class="w"> </span><span class="n">保存订单</span><span class="err">（</span><span class="n">状态</span><span class="o">=</span><span class="n">UNPAID</span><span class="err">）</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">initiatePayment</span><span class="p">(</span><span class="ow">or</span><span class="n">der</span><span class="p">)</span><span class="w">               </span><span class="err">→</span><span class="w"> </span><span class="n">发起支付</span><span class="err">（</span><span class="n">带降级保护</span><span class="err">）</span>
+<span class="w">     </span><span class="err">├──</span><span class="w"> </span><span class="n">成功</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">PaymentClient发起支付</span>
+<span class="w">     </span><span class="err">└──</span><span class="w"> </span><span class="n">失败</span><span class="err">（</span><span class="n">降级</span><span class="err">）→</span><span class="w"> </span><span class="n">订单保持UNPAID</span><span class="err">，</span><span class="n">后续可手动支付</span>
+</code></pre></div>
+
+<p><strong>文件调用链（最复杂）：</strong></p>
+<div class="codehilite"><pre><span></span><code>Controller → OrderService
+                ├── OrderRepository → Entity → H2
+                ├── UserClient → Feign → user-service (8081)
+                ├── ProductClient → Feign → product-service (8082)
+                └── PaymentClient → Feign → payment-service (8084)
+</code></pre></div>
+
+<p><strong>创建时机：</strong> Level 3（需要 Feign）+ Level 4（需要 Resilience4j）</p>
+<hr />
+<h3 id="payment-service-8084">📁 payment-service（端口 8084）</h3>
+<p>功能：发起支付、模拟支付回调。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键代码/关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>依赖 resilience4j + nacos + tracing</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>PaymentApplication.java</strong></td>
+<td>启动类</td>
+<td><code>@SpringBootApplication</code></td>
+</tr>
+<tr>
+<td><strong>entity/Payment.java</strong></td>
+<td>支付实体，对应 <code>payments</code> 表</td>
+<td>字段: id, orderId, amount, status, createTime</td>
+</tr>
+<tr>
+<td><strong>repository/PaymentRepository.java</strong></td>
+<td>数据库操作</td>
+<td><code>extends JpaRepository&lt;Payment, Long&gt;</code></td>
+</tr>
+<tr>
+<td><strong>service/PaymentService.java</strong></td>
+<td>业务逻辑：创建支付、处理回调</td>
+<td>依赖 PaymentRepository</td>
+</tr>
+<tr>
+<td><strong>controller/PaymentController.java</strong></td>
+<td>REST 接口：POST 发起支付, POST <code>/{id}/callback</code>, GET <code>/{id}</code></td>
+<td>依赖 PaymentService + RestTemplate</td>
+</tr>
+<tr>
+<td><strong>config/PaymentConfig.java</strong></td>
+<td>配置 RestTemplate Bean</td>
+<td><code>@Bean RestTemplate()</code></td>
+</tr>
+<tr>
+<td><strong>application.yml</strong></td>
+<td>端口 8084</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-nacos.yml</strong></td>
+<td>Nacos 配置</td>
+<td>-</td>
+</tr>
+<tr>
+<td><strong>application-tracing.yml</strong></td>
+<td>链路追踪配置</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>创建时机：</strong> Level 3（可以被 Feign 调用时需要）</p>
+<hr />
+<h3 id="gateway-8080">📁 gateway（端口 8080）</h3>
+<p>功能：统一入口，路由转发，鉴权。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键代码/关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>pom.xml</strong></td>
+<td>依赖 spring-cloud-starter-gateway（WebFlux，不是 Web MVC）+ nacos + tracing</td>
+<td>不能用 spring-boot-starter-web</td>
+</tr>
+<tr>
+<td><strong>GatewayApplication.java</strong></td>
+<td>启动类</td>
+<td><code>@SpringBootApplication</code></td>
+</tr>
+<tr>
+<td><strong>filter/AuthFilter.java</strong></td>
+<td>全局鉴权过滤器：白名单（login/register/products）放行，其他请求校验 Authorization header</td>
+<td><code>implements GlobalFilter</code></td>
+</tr>
+<tr>
+<td><strong>application.yml</strong></td>
+<td>路由配置：4 条路由分别指向 4 个服务 + 端口 8080</td>
+<td>使用 <code>http://localhost:PORT</code>（非 Nacos 模式）</td>
+</tr>
+<tr>
+<td><strong>application-nacos.yml</strong></td>
+<td>Nacos 模式路由配置</td>
+<td>使用 <code>lb://service-name</code></td>
+</tr>
+<tr>
+<td><strong>application-tracing.yml</strong></td>
+<td>链路追踪配置</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><strong>路由规则：</strong><br />
+| 路径 | 目标 |<br />
+|------|------|<br />
+| <code>/api/user/**</code> | → <code>http://localhost:8081</code> (user-service) |<br />
+| <code>/api/products/**</code> | → <code>http://localhost:8082</code> (product-service) |<br />
+| <code>/api/orders/**</code> | → <code>http://localhost:8083</code> (order-service) |<br />
+| <code>/api/payments/**</code> | → <code>http://localhost:8084</code> (payment-service) |</p>
+<p><strong>创建时机：</strong> Level 6</p>
+<hr />
+<h2 id="_6">五、代码编写顺序总表</h2>
+<h3 id="_7">整体推荐顺序（按模块依赖）</h3>
+<div class="codehilite"><pre><span></span><code><span class="n">第1步：父工程 pom.xml              → 基础骨架</span>
+<span class="n">第2步：minimall-common 所有文件     → 公共类型（DTO、Result）</span>
+<span class="n">第3步：user-service 所有文件        → 第一个独立服务（端口8081）</span>
+<span class="n">第4步：product-service 所有文件     → 第二个独立服务（端口8082）</span>
+<span class="n">第5步：order-service 所有文件       → 第三个服务，依赖上面两个</span>
+<span class="n">第6步：payment-service 所有文件     → 第四个服务</span>
+<span class="n">第7步：gateway 所有文件            → 统一网关</span>
+</code></pre></div>
+
+<h3 id="_8">按课时分解</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>创建/修改的模块</th>
+<th>具体内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>parent, common, user-service, product-service</td>
+<td>父工程 + 公共类型 + 两个基础服务 + RestTemplate 通信</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>所有服务</td>
+<td>加 Nacos 依赖 + application-nacos.yml 配置</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>order-service</td>
+<td>新建 order-service（含 Feign 客户端调用 user/product/payment）</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>order-service</td>
+<td>加 Resilience4j 依赖 + 配置 + <code>@CircuitBreaker</code></td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>所有服务</td>
+<td>加 Nacos Config 依赖 + 配置动态刷新</td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td>gateway</td>
+<td>新建 gateway 模块（路由 + 鉴权过滤器）</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>所有服务</td>
+<td>加 Micrometer + Zipkin 依赖 + application-tracing.yml</td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>-</td>
+<td>docker-compose.yml（Nacos + Zipkin 容器化）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_9">六、配置文件说明（重要！）</h2>
+<p>每个服务都有 3 个配置文件，通过 Spring Profile 切换：</p>
+<table>
+<thead>
+<tr>
+<th>配置文件</th>
+<th>激活方式</th>
+<th>作用</th>
+<th>在哪个 Level 使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>application.yml</strong></td>
+<td>默认（自动加载）</td>
+<td>基础配置：端口、数据库、熔断</td>
+<td>Level 1~8</td>
+</tr>
+<tr>
+<td><strong>application-nacos.yml</strong></td>
+<td><code>--spring.profiles.active=nacos</code></td>
+<td>注册到 Nacos</td>
+<td>Level 2~8</td>
+</tr>
+<tr>
+<td><strong>application-tracing.yml</strong></td>
+<td><code>--spring.profiles.active=tracing</code></td>
+<td>开启链路追踪</td>
+<td>Level 7~8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>启动示例：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Level 1：纯单体模式（不依赖任何基础设施）</span>
+java<span class="w"> </span>-jar<span class="w"> </span>user-service/target/user-service.jar
+
+<span class="c1"># Level 2+：注册到 Nacos</span>
+java<span class="w"> </span>-jar<span class="w"> </span>user-service/target/user-service.jar<span class="w"> </span>--spring.profiles.active<span class="o">=</span>nacos
+
+<span class="c1"># Level 7+：同时启用 Nacos + 链路追踪</span>
+java<span class="w"> </span>-jar<span class="w"> </span>user-service/target/user-service.jar<span class="w"> </span>--spring.profiles.active<span class="o">=</span>nacos,tracing
+</code></pre></div>
+
+<hr />
+<h2 id="_10">七、速查：一个请求的完整旅程</h2>
+<p>以"用户下单"为例：</p>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">用户点击</span><span class="s">&quot;下单&quot;</span><span class="n">按钮</span>
+<span class="w">       </span><span class="err">│</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">请求到达</span><span class="w"> </span><span class="n">Gateway</span><span class="w"> </span><span class="p">(</span><span class="mf">8080</span><span class="p">)</span>
+<span class="w">       </span><span class="err">│</span><span class="w">  </span><span class="n">AuthFilter</span><span class="w"> </span><span class="n">检查</span><span class="w"> </span><span class="kr">to</span><span class="n">ken</span>
+<span class="w">       </span><span class="err">│</span><span class="w">  </span><span class="n">通过</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">路由到</span><span class="w"> </span><span class="ow">or</span><span class="n">der</span><span class="o">-</span><span class="n">service</span>
+<span class="w">       </span><span class="err">│</span>
+<span class="mf">3.</span><span class="w"> </span><span class="ow">Or</span><span class="n">derController</span><span class="mf">.</span><span class="n">createOrder</span><span class="p">()</span>
+<span class="w">       </span><span class="err">│</span>
+<span class="mf">4.</span><span class="w"> </span><span class="ow">Or</span><span class="n">derService</span><span class="mf">.</span><span class="n">createOrder</span><span class="p">()</span>
+<span class="w">       </span><span class="err">├──</span><span class="w"> </span><span class="n">UserClient</span><span class="mf">.</span><span class="kr">get</span><span class="n">UserById</span><span class="p">()</span><span class="w">     </span><span class="err">→</span><span class="w"> </span><span class="n">Feign</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">user</span><span class="o">-</span><span class="n">service</span><span class="p">:</span><span class="mf">8081</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">UserController</span>
+<span class="w">       </span><span class="err">├──</span><span class="w"> </span><span class="n">ProductClient</span><span class="mf">.</span><span class="kr">get</span><span class="n">ProductById</span><span class="p">()</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Feign</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">product</span><span class="o">-</span><span class="n">service</span><span class="p">:</span><span class="mf">8082</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">ProductController</span>
+<span class="w">       </span><span class="err">├──</span><span class="w"> </span><span class="n">扣库存</span><span class="w">                        </span><span class="err">→</span><span class="w"> </span><span class="n">Feign</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">product</span><span class="o">-</span><span class="n">service</span><span class="p">:</span><span class="mf">8082</span>
+<span class="w">       </span><span class="err">├──</span><span class="w"> </span><span class="n">保存订单到数据库</span><span class="w">               </span><span class="err">→</span><span class="w"> </span><span class="n">H2</span>
+<span class="w">       </span><span class="err">└──</span><span class="w"> </span><span class="n">PaymentClient</span><span class="mf">.</span><span class="n">initiatePayment</span><span class="p">()</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Feign</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">payment</span><span class="o">-</span><span class="n">service</span><span class="p">:</span><span class="mf">8084</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">PaymentController</span>
+<span class="w">              </span><span class="err">│</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">支付回调</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">PaymentController</span><span class="mf">.</span><span class="n">handleCallback</span><span class="p">()</span>
+<span class="w">       </span><span class="err">└──</span><span class="w"> </span><span class="n">RestTemplate</span><span class="w"> </span><span class="n">PUT</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="ow">or</span><span class="n">der</span><span class="o">-</span><span class="n">service</span><span class="p">:</span><span class="mf">8083</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="ow">Or</span><span class="n">derController</span><span class="mf">.</span><span class="n">pay</span><span class="p">()</span>
+<span class="w">              </span><span class="err">│</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">订单状态变为</span><span class="w"> </span><span class="n">PAID</span><span class="w"> </span><span class="err">✓</span>
+</code></pre></div>
+
+<p>这就是一个<strong>跨 4 个服务、经过网关鉴权、带 Feign 调用、带支付回调</strong>的完整微服务请求。</p>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

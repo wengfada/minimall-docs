@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 5/8 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="active">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-58">🎮 微服务勇者传说 · Level 5/8</h1>
+<blockquote>
+<p>动态之厅 · Nacos 配置中心</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 40 分钟<br />
+<strong>🎯 通关成就：</strong> 把配置搬到 Nacos 配置中心，改配置不用重启服务</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>引入 Nacos 配置中心，实现配置动态刷新</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>Nacos Config</strong>（配置中心）</td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>动态配置</strong>、<strong>@RefreshScope</strong>、<strong>配置优先级</strong></td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>重启恶魔</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">微循环</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span><span class="w">    </span><span class="err">──→</span><span class="w">   </span><span class="n">微循环</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span><span class="w">    </span><span class="err">──→</span><span class="w">   </span><span class="n">微循环</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">[</span><span class="n">15min</span><span class="o">]</span>
+<span class="w">  </span><span class="err">⚔️</span><span class="w"> </span><span class="n">小怪战</span><span class="w">              </span><span class="err">🗡️</span><span class="w"> </span><span class="n">Boss</span><span class="w"> </span><span class="n">战</span><span class="w">              </span><span class="err">🏃</span><span class="w"> </span><span class="n">实战</span>
+<span class="w">  </span><span class="n">改配置要重启的痛点</span><span class="w">        </span><span class="n">Nacos</span><span class="w"> </span><span class="n">Config</span><span class="w"> </span><span class="n">登场</span><span class="w">        </span><span class="n">加</span><span class="w"> </span><span class="n">Nacos</span><span class="w"> </span><span class="n">Config</span>
+<span class="w">       </span><span class="err">│</span><span class="w">                        </span><span class="err">│</span><span class="w">                       </span><span class="err">│</span>
+<span class="w">       </span><span class="err">▼</span><span class="w">                        </span><span class="err">▼</span><span class="w">                       </span><span class="err">▼</span>
+<span class="w">  </span><span class="err">✅</span><span class="w"> </span><span class="n">理解痛点</span><span class="w">              </span><span class="err">✅</span><span class="w"> </span><span class="n">理解配置中心</span><span class="w">           </span><span class="err">✅</span><span class="w"> </span><span class="n">配置托管到</span>
+<span class="w">                                        </span><span class="n">Nacos</span>
+<span class="w">                                          </span><span class="n">继续</span><span class="w"> </span><span class="err">⬆</span>
+<span class="n">微循环</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span><span class="w">    </span><span class="err">──→</span><span class="w">   </span><span class="n">微循环</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">[</span><span class="n">10min</span><span class="o">]</span>
+<span class="w">  </span><span class="err">👻</span><span class="w"> </span><span class="n">隐藏Boss</span><span class="w">             </span><span class="err">🏃</span><span class="w"> </span><span class="n">实战</span>
+<span class="w">  </span><span class="nv">@RefreshScope</span><span class="w"> </span><span class="n">不生效</span><span class="w">     </span><span class="n">加</span><span class="w"> </span><span class="nv">@RefreshScope</span><span class="w"> </span><span class="o">+</span>
+<span class="w">  </span><span class="n">的情况</span><span class="w">                   </span><span class="n">Nacos</span><span class="w"> </span><span class="n">Config</span><span class="w"> </span><span class="n">配置</span>
+<span class="w">       </span><span class="err">│</span><span class="w">                        </span><span class="err">│</span>
+<span class="w">       </span><span class="err">▼</span><span class="w">                        </span><span class="err">▼</span>
+<span class="w">  </span><span class="err">✅</span><span class="w"> </span><span class="n">理解使用条件</span><span class="w">           </span><span class="err">✅</span><span class="w"> </span><span class="n">改配置不重启</span>
+
+<span class="err">💾</span><span class="w"> </span><span class="n">最终存档</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span>
+</code></pre></div>
+
+<h2 id="_3">🎒 本关涉及文件</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件</th>
+<th>动作</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>所有 <code>pom.xml</code></td>
+<td><strong>修改</strong>：加 Nacos Config 依赖</td>
+<td>引入配置中心客户端</td>
+</tr>
+<tr>
+<td>2</td>
+<td>所有 <code>bootstrap.yml</code> / <code>bootstrap.properties</code></td>
+<td><strong>新增</strong></td>
+<td>配置中心地址（早期接入用）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>需要动态刷新的 Bean</td>
+<td><strong>修改</strong>：加 <code>@RefreshScope</code></td>
+<td>配置变更后自动刷新</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nacos 控制台</td>
+<td><strong>操作</strong>：新建配置</td>
+<td>可视化配置管理</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-5">🔄 微循环 1：小怪战 · 改配置要重启的痛点（5 分钟）</h2>
+<h3 id="_4">🎤 开场</h3>
+<blockquote>
+<p>👨‍🏫 上节课我们配了 Resilience4j 的熔断参数：</p>
+<p><code>yaml
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s</code></p>
+<p>现在产品经理跑过来说："熔断阈值 50% 太高了，改成 30%，立刻生效。"</p>
+<p>🤔 <em>那怎么办？改 application.yml → 重启 order-service → 生效。</em></p>
+<p>等等，<strong>重启期间订单服务不可用</strong>。如果有用户正在下单呢？<br />
+而且 order-service 重启了，依赖它的前端也会报错。</p>
+<p>不只是熔断配置——数据库连接、功能开关、限流阈值、超时时间……<br />
+<strong>每个配置的修改都要重启，那就意味着每次修改都是一次上线风险。</strong></p>
+<p><strong>🎯 问题本质：配置散落在每个服务的配置文件中，改配置 = 重启 = 风险。</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解配置痛点 ✅<br />
+□ 理解配置中心原理<br />
+□ 配置托管到 Nacos<br />
+□ @RefreshScope 动态刷新<br />
+□ 理解 @RefreshScope 局限性</p>
+<hr />
+<h2 id="2-boss-nacos-config-5">🔄 微循环 2：🗡️ Boss 战 · Nacos Config 登场（5 分钟）</h2>
+<h3 id="_5">什么是配置中心？</h3>
+<blockquote>
+<p><strong>把所有服务的配置集中到一个地方，修改后自动推送给服务，服务不用重启。</strong></p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>改配置前（散落各地）：            改配置后（集中管理）：
+
+application.yml（每个服务）        Nacos 配置中心  ← 在这里改配置
+     │                                  │
+     │ 改配置 → 重启服务                │ 配置变更 → 自动推送给服务
+     ▼                                  ▼
+  order-service 重启中...            order-service（不用重启！）
+</code></pre></div>
+
+<blockquote>
+<p>🤔 <em>Nacos 怎么知道我的服务需要哪些配置？</em></p>
+<p>每个服务告诉 Nacos"我叫 order-service，我要读我的配置"。<br />
+Nacos 根据 <strong>Data ID</strong>（数据 ID）找到对应的配置，推送给服务。</p>
+<p>命名规则：<code>{服务名}.{profile}.yaml</code> = <code>order-service.yaml</code></p>
+<p>🗡️ <strong>Boss 重启恶魔，击破！</strong> ✅ 结论：配置中心 = 配置统一管理 + 动态推送。</p>
+</blockquote>
+<h3 id="nacos">Nacos 的两种能力</h3>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>本课内容</th>
+<th>第 2 课内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>注册中心</strong></td>
+<td>不涉及</td>
+<td>服务注册 + 发现</td>
+</tr>
+<tr>
+<td><strong>配置中心</strong></td>
+<td>配置管理 + 动态刷新</td>
+<td>不涉及</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Nacos 一个组件 = 注册中心 + 配置中心，这也是它在国内流行的原因。</p>
+</blockquote>
+<hr />
+<h2 id="3-nacos-config15">🔄 微循环 3：🏃 实战 · 接入 Nacos Config（15 分钟）</h2>
+<h3 id="step-1">Step 1：加依赖</h3>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">在所有微服务的 pom.xml 中加入 Nacos 配置中心依赖。</span>
+<span class="n">Spring Boot 3.1.7，Spring Cloud Alibaba 2022.0.0.0。</span>
+</code></pre></div>
+
+<p><strong>📄 每个服务的 pom.xml 新增：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- Nacos 配置中心 --&gt;</span>
+<span class="nt">&lt;dependency&gt;</span>
+<span class="w">    </span><span class="nt">&lt;groupId&gt;</span>com.alibaba.cloud<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>spring-cloud-starter-alibaba-nacos-config<span class="nt">&lt;/artifactId&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div>
+
+<blockquote>
+<p>现在每个服务同时有 Nacos 注册中心 + 配置中心的依赖了。</p>
+</blockquote>
+<h3 id="step-2-nacos">Step 2：在 Nacos 控制台创建配置</h3>
+<blockquote>
+<p>打开 Nacos 控制台：http://localhost:8848/nacos</p>
+<p>点左侧"配置管理 → 配置列表"。</p>
+</blockquote>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ Data ID 命名不匹配 → Data ID 必须是 <code>{spring.application.name}.yaml</code>，如 <code>order-service.yaml</code>，服务名写错就读不到配置<br />
+❌ 配置格式选错了 → Nacos 中选的格式（YAML）必须和文件扩展名（.yaml）一致，选了 TEXT 格式配 YAML 内容会解析失败<br />
+❌ 内容缩进错了 → YAML 缩进敏感，层级错配就读取失败。先在本地 YAML 文件里写好再复制进 Nacos<br />
+❌ 忘了 Group → 默认是 <code>DEFAULT_GROUP</code>，如果改了 Group，服务的配置也要对应修改<br />
+❌ 改完没点"发布" → 编辑完配置要点"发布"按钮才生效，光保存不发布等于没改</p>
+<p><strong>创建 order-service 的配置：</strong></p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data ID</td>
+<td><code>order-service.yaml</code></td>
+</tr>
+<tr>
+<td>Group</td>
+<td><code>DEFAULT_GROUP</code></td>
+</tr>
+<tr>
+<td>配置格式</td>
+<td>YAML</td>
+</tr>
+<tr>
+<td>配置内容</td>
+<td>resilience4j 熔断配置</td>
+</tr>
+</tbody>
+</table>
+<p><strong>📄 配置内容（order-service.yaml）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 熔断降级配置 —— 放在 Nacos 配置中心，可动态修改</span>
+<span class="nt">resilience4j</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">circuitbreaker</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">instances</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">payment</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">sliding-window-size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+<span class="w">        </span><span class="nt">failure-rate-threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span><span class="w">    </span><span class="c1"># ★ 把这个改成 30，不用重启</span>
+<span class="w">        </span><span class="nt">wait-duration-in-open-state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span>
+<span class="w">        </span><span class="nt">permitted-number-of-calls-in-half-open-state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</code></pre></div>
+
+<blockquote>
+<p>点"发布"。现在 order-service 的熔断配置已经存在 Nacos 中了。</p>
+<p>💡 <strong>Data ID 命名规则：</strong> <code>{spring.application.name}.{profile}.{文件格式}</code><br />
+- <code>order-service.yaml</code> → order-service 的通用配置<br />
+- <code>order-service-dev.yaml</code> → order-service 的 dev 环境配置<br />
+- <code>order-service-prod.yaml</code> → order-service 的 prod 环境配置</p>
+</blockquote>
+<h3 id="step-3-nacos">Step 3：在服务中读取 Nacos 配置</h3>
+<blockquote>
+<p>配置已存在 Nacos 中，<strong>但 order-service 还不知道去 Nacos 读配置。</strong></p>
+<p>需要配置 <code>spring.cloud.nacos.config</code> 告诉 Spring Boot"去 Nacos 读配置"。</p>
+</blockquote>
+<p><strong>📄 每个服务的 bootstrap.properties（新建在 resources 目录）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># bootstrap.properties —— 在 application.yml 之前加载</span>
+<span class="c1"># 告诉 Spring Boot 去 Nacos 读配置</span>
+<span class="na">spring.cloud.nacos.config.server-addr</span><span class="o">=</span><span class="s">localhost:8848</span>
+<span class="na">spring.cloud.nacos.config.file-extension</span><span class="o">=</span><span class="s">yaml</span>
+</code></pre></div>
+
+<blockquote>
+<p>⚠️ <strong>为什么用 bootstrap.properties 而不是 application.yml？</strong></p>
+<p>bootstrap（引导配置）在 application 之前加载。<br />
+因为要先知道"去哪读配置"，才能读到配置。</p>
+<p>就像你要先知道图书馆在哪（bootstrap），才能去图书馆借书（application）。</p>
+</blockquote>
+<hr />
+<h2 id="4-refreshscope-10">🔄 微循环 4：🏃 实战 · @RefreshScope + 验证（10 分钟）</h2>
+<h3 id="step-1-refreshscope">Step 1：加 @RefreshScope</h3>
+<blockquote>
+<p>加了 Nacos Config 依赖和配置后，配置变更时会<strong>自动注入新值</strong>。<br />
+但 Bean 需要用 <code>@RefreshScope</code> 标记才会重新创建。</p>
+</blockquote>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ 忘了加 <code>@RefreshScope</code> → 配置变了但 Bean 不刷新，<code>@Value</code> 仍是旧值。记得注解要加在 <code>@Component</code> 类上<br />
+❌ <code>@Value("${xxx}")</code> 路径不对 → 必须和 Nacos 配置里的 key 完全一致（大小写、点号分隔），配错了启动就报错<br />
+❌ 静态变量用 <code>@Value</code> → <code>@Value</code> 不能注入到 <code>static</code> 字段，加了也不会刷新<br />
+❌ 构造函数里读配置 → Bean 构造时注入配置，<code>@RefreshScope</code> 重新创建 Bean 时会重新构造，但构造函数中做复杂业务逻辑的话会有问题<br />
+❌ 改了配置没看到变化 → 确认 Nacos 配置已发布、服务正确连接了 Nacos Config（看启动日志），等几秒自动刷新</p>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">在</span><span class="w"> </span><span class="k">order</span><span class="o">-</span><span class="n">service</span><span class="w"> </span><span class="n">中写一个配置类</span><span class="w"> </span><span class="n">DynamicConfig</span><span class="err">：</span>
+<span class="mf">1.</span><span class="w"> </span><span class="n">用</span><span class="w"> </span><span class="nv">@Component</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">@RefreshScope</span><span class="w"> </span><span class="n">标记</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">从配置读取</span><span class="w"> </span><span class="n">failure</span><span class="o">-</span><span class="n">rate</span><span class="o">-</span><span class="n">threshold</span><span class="w"> </span><span class="n">值</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">提供一个</span><span class="w"> </span><span class="n">getter</span><span class="w"> </span><span class="n">方法</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">有中文注释</span>
+</code></pre></div>
+
+<p><strong>📄 DynamicConfig.java（新建）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.order.config</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.beans.factory.annotation.Value</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.cloud.context.config.annotation.RefreshScope</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Component</span><span class="p">;</span>
+
+<span class="cm">/**</span>
+<span class="cm"> * 动态配置 —— 支持运行时刷新</span>
+<span class="cm"> * </span>
+<span class="cm"> * @RefreshScope 让 Spring 在配置变更时重新创建这个 Bean</span>
+<span class="cm"> * 从而注入新的配置值</span>
+<span class="cm"> */</span>
+<span class="nd">@Component</span>
+<span class="nd">@RefreshScope</span><span class="w">  </span><span class="c1">// ← 配置变更时自动刷新</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DynamicConfig</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Value</span><span class="p">(</span><span class="s">&quot;${resilience4j.circuitbreaker.instances.payment.failure-rate-threshold}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">failureRateThreshold</span><span class="p">;</span><span class="w">  </span><span class="c1">// 熔断阈值，从 Nacos 配置中心读取</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">getFailureRateThreshold</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">failureRateThreshold</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>@Value("${xxx}")</code> 从配置文件（application.yml + Nacos 配置）中读取值。<br />
+<code>@RefreshScope</code> 让 Bean 在配置变更时重新初始化。</p>
+</blockquote>
+<h3 id="step-2">Step 2：验证动态刷新</h3>
+<p><strong>重启所有服务（让 Nacos Config 配置生效）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 确保 Nacos 在运行</span>
+docker<span class="w"> </span>compose<span class="w"> </span>ps
+
+<span class="c1"># 启动所有服务</span>
+<span class="nb">cd</span><span class="w"> </span>order-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+</code></pre></div>
+
+<p><strong>验证：修改 Nacos 中的配置，观察服务是否自动刷新</strong></p>
+<blockquote>
+<ol>
+<li>调下单接口，确认正常</li>
+<li>到 Nacos 控制台把 <code>failure-rate-threshold</code> 从 <code>50</code> 改成 <code>30</code>，点"发布"</li>
+<li>调个接口验证服务还在正常运行</li>
+<li>看 order-service 控制台输出</li>
+</ol>
+<p>✅ <strong>服务没有重启，但配置已经生效了。</strong></p>
+<p>👨‍🏫 <strong>这就是配置中心的核心价值：改配置 = 改 Nacos + 保存，不用重启。</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■□ 4/5<br />
+□ 理解配置痛点 ✅<br />
+□ 理解配置中心原理 ✅<br />
+□ 配置托管到 Nacos ✅<br />
+□ @RefreshScope 动态刷新 ✅<br />
+□ 理解 @RefreshScope 局限性</p>
+<blockquote>
+<p>💾 <strong>存档点 3：</strong> 成功通过 Nacos 配置中心动态修改配置。✅</p>
+</blockquote>
+<hr />
+<h2 id="5-boss-refreshscope-5">🔄 微循环 5：👻 隐藏 Boss · @RefreshScope 不生效的情况（5 分钟）</h2>
+<blockquote>
+<p><code>@RefreshScope</code> 不是万能的。有些情况配置变了也不会刷新：</p>
+</blockquote>
+<p><strong>❌ 不会刷新的情况：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 1. 没有 @RefreshScope → 不会刷新</span>
+<span class="nd">@Service</span><span class="w">  </span><span class="c1">// 普通 Bean，配置变了不会重新创建</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">OrderService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Value</span><span class="p">(</span><span class="s">&quot;${xxx}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span><span class="w">  </span><span class="c1">// 这个值不会变</span>
+<span class="p">}</span>
+
+<span class="c1">// 2. 构造函数中读取的值 → 不会刷新（只初始化一次）</span>
+<span class="nd">@RefreshScope</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MyConfig</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">MyConfig</span><span class="p">(</span><span class="nd">@Value</span><span class="p">(</span><span class="s">&quot;${xxx}&quot;</span><span class="p">)</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">value</span><span class="p">;</span><span class="w">  </span><span class="c1">// 构造后配置变了也不会重新执行构造</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// 3. 静态变量 → 不会刷新</span>
+<span class="nd">@RefreshScope</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">MyConfig</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@Value</span><span class="p">(</span><span class="s">&quot;${xxx}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="p">;</span><span class="w">  </span><span class="c1">// static 变量不会刷新</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>总结：@RefreshScope 只能刷新在 <code>@Component</code> 类上的 <code>@Value</code> 字段 getter。</strong></p>
+</blockquote>
+<hr />
+<h2 id="5">💾 最终存档（5 分钟）</h2>
+<h3 id="_6">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解痛点</strong>：配置散落各处，改配置 = 重启 = 风险</li>
+<li>[x] 🗡️ <strong>Boss 战：配置中心</strong>：集中管理 + 动态推送</li>
+<li>[x] 🏃 <strong>实战：Nacos Config</strong>：加依赖 + 建配置 + bootstrap.properties</li>
+<li>[x] 🏃 <strong>@RefreshScope</strong>：让 Bean 在配置变更时自动刷新</li>
+<li>[x] 👻 <strong>隐藏 Boss</strong>：理解 @RefreshScope 的局限性</li>
+</ul>
+<h3 id="_7">📚 本课知识点总结</h3>
+<p><strong>1. Nacos Config vs application.yml</strong><br />
+| | application.yml | Nacos Config |<br />
+|--|---------------|-------------|<br />
+| 位置 | 每个服务的代码里 | Nacos 服务器 |<br />
+| 修改方式 | 改文件 → 重启 | 改 Nacos → 自动推送 |<br />
+| 生效范围 | 单个服务 | 所有订阅的服务 |<br />
+| 环境管理 | 手动区分 dev/prod | Data ID + Group 管理 |</p>
+<p><strong>2. bootstrap 的作用</strong><br />
+- bootstrap 在 application 之前加载<br />
+- 必须先知道"去哪读配置"，才能读到配置<br />
+- 所以配置中心的地址必须写在 bootstrap 里</p>
+<p><strong>3. @RefreshScope</strong><br />
+- 标记在 <code>@Component</code> 上<br />
+- 配置变更时，Spring 销毁旧 Bean，创建新 Bean<br />
+- <code>@Value</code> 字段自动注入新值</p>
+<h3 id="_8">📦 装备栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>Nacos Config</strong></td>
+<td>配置中心客户端，从 Nacos 读取配置</td>
+</tr>
+<tr>
+<td>🌟 <strong>@RefreshScope</strong></td>
+<td>配置变更时自动刷新 Bean</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">❓ 常见面试问题</h3>
+<p><strong>Q1：配置中心解决了什么问题？</strong></p>
+<blockquote>
+<p>面试官问："为什么微服务需要配置中心？"<br />
+你就说："配置分散在每个服务的配置文件中，改配置必须重启服务——每次修改都是一次上线风险。配置中心把配置<strong>集中管理</strong>，修改后<strong>自动推送到所有服务，无需重启</strong>。特别适合熔断阈值、功能开关、数据库连接等需要频繁调整的参数。"</p>
+</blockquote>
+<p><strong>Q2：Nacos 配置中心的数据模型？</strong></p>
+<blockquote>
+<p>面试官问："Nacos 的配置怎么组织的？"<br />
+你就说："三层结构：<strong>Data ID</strong>（配置文件名）→ <strong>Group</strong>（分组）→ <strong>Namespace</strong>（命名空间）。Data ID 通常 = <code>服务名.yaml</code>，比如 <code>order-service.yaml</code>；Group 默认 <code>DEFAULT_GROUP</code>，按业务线分组；Namespace 用来隔离环境（dev/test/prod）。<strong>Data ID 定位到具体配置，Group 和 Namespace 做隔离。</strong>"</p>
+</blockquote>
+<p><strong>Q3：bootstrap.yml 和 application.yml 的区别？</strong></p>
+<blockquote>
+<p>面试官问："为什么配置中心地址要写在 bootstrap 里？"<br />
+你就说："bootstrap 先加载，application 后加载。bootstrap 用来配置'去哪读配置'（如配置中心地址），application 放业务配置。就像你要先知道图书馆在哪（bootstrap），才能去图书馆借书（application）。bootstrap 中的配置优先级更高。"</p>
+</blockquote>
+<p><strong>Q4：@RefreshScope 的原理？</strong></p>
+<blockquote>
+<p>面试官问："@RefreshScope 为什么能动态刷新？"<br />
+你就说："<code>@RefreshScope</code> 的 Bean 被 Spring 用 <strong>CGlib 代理</strong>包裹。配置变更时，Spring Cloud 发送 <code>RefreshEvent</code>，Scope 清除缓存的 Bean 实例。下次调用 getBean 时重新创建 Bean——新构造方法注入新配置值。所以只有通过 Spring 容器获取的 <code>@RefreshScope</code> Bean 才会刷新，直接 <code>new</code> 出来的不行。"</p>
+</blockquote>
+<h3 id="_10">💡 带走一句话</h3>
+<blockquote>
+<p><strong>配置中心和注册中心一样，都是微服务的基础设施。</strong> 注册中心让你不用写 IP，配置中心让你不用重启。</p>
+</blockquote>
+<h3 id="_11">📝 回家作业（可选）</h3>
+<blockquote>
+<ol>
+<li>把 user-service 的 server.port 也放到 Nacos 配置中心，改成 8085，看看会发生什么？</li>
+<li>试试不加 @RefreshScope，直接改 Nacos 中的配置，看看 @Value 会不会自动更新。</li>
+<li>在 Nacos 中创建 <code>order-service-dev.yaml</code> 和 <code>order-service-prod.yaml</code>，通过 profile 切换。</li>
+</ol>
+</blockquote>
+<h3 id="_12">🔗 承上启下：本课遗留问题 → 下节课解决</h3>
+<table>
+<thead>
+<tr>
+<th>本课的问题</th>
+<th>下节课解决</th>
+<th>方案预览</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个服务端口不同，访问时记不住</td>
+<td><strong>Level 6：Spring Cloud Gateway</strong></td>
+<td>统一入口：所有请求走 8080</td>
+</tr>
+<tr>
+<td>没有统一的鉴权入口</td>
+<td><strong>Level 6：Spring Cloud Gateway</strong></td>
+<td>网关过滤器统一校验 token</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一关 Level 6：统一的大门 · Spring Cloud Gateway</strong></p>
+<blockquote>
+<p>👨‍🏫 现在你有 4 个服务、4 个端口。前端同学跑来问你："订单接口是 8083 还是 8084 来着？"</p>
+<p>下节课把所有服务藏在一个网关后面——统一入口 8080，路由转发 + 鉴权过滤。</p>
+<p>通关条件：所有请求只走 http://localhost:8080，网关自动转发到对应服务。</p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

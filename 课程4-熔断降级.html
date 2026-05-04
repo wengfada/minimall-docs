@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 4/8 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="active">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-48">🎮 微服务勇者传说 · Level 4/8</h1>
+<blockquote>
+<p>熔断之桥 · Resilience4j</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 45 分钟<br />
+<strong>🎯 通关成就：</strong> 给服务加上熔断降级能力——别人挂了我不死</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>用 Resilience4j 实现熔断降级，防止雪崩效应</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>Resilience4j</strong>（熔断器）</td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>熔断</strong>、<strong>降级</strong>、<strong>滑动窗口统计</strong></td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>雪崩之主</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code><span class="n">微循环</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span><span class="w">    </span><span class="err">──→</span><span class="w">   </span><span class="n">微循环</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">[</span><span class="n">10min</span><span class="o">]</span><span class="w">   </span><span class="err">──→</span><span class="w">   </span><span class="n">微循环</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">[</span><span class="n">15min</span><span class="o">]</span>
+<span class="w">  </span><span class="err">⚔️</span><span class="w"> </span><span class="n">小怪战</span><span class="w">              </span><span class="err">🗡️</span><span class="w"> </span><span class="n">Boss</span><span class="w"> </span><span class="n">战</span><span class="w">              </span><span class="err">🏃</span><span class="w"> </span><span class="n">实战</span>
+<span class="w">  </span><span class="n">回顾上次的</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="n">错误</span><span class="w">      </span><span class="n">Resilience4j</span><span class="w"> </span><span class="n">登场</span><span class="w">        </span><span class="n">加</span><span class="w"> </span><span class="nv">@CircuitBreaker</span>
+<span class="w">       </span><span class="err">│</span><span class="w">                        </span><span class="err">│</span><span class="w">                       </span><span class="err">│</span>
+<span class="w">       </span><span class="err">▼</span><span class="w">                        </span><span class="err">▼</span><span class="w">                       </span><span class="err">▼</span>
+<span class="w">  </span><span class="err">✅</span><span class="w"> </span><span class="n">理解雪崩效应</span><span class="w">           </span><span class="err">✅</span><span class="w"> </span><span class="n">理解熔断器机制</span><span class="w">          </span><span class="err">✅</span><span class="w"> </span><span class="n">熔断保护生效</span>
+
+<span class="n">微循环</span><span class="w"> </span><span class="mi">5</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span><span class="w">    </span><span class="err">──→</span><span class="w">   </span><span class="n">微循环</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">[</span><span class="n">10min</span><span class="o">]</span>
+<span class="w">  </span><span class="err">👻</span><span class="w"> </span><span class="n">隐藏Boss</span><span class="w">             </span><span class="err">🏃</span><span class="w"> </span><span class="n">实战</span>
+<span class="w">  </span><span class="n">Nacos</span><span class="w"> </span><span class="n">挂了会怎样</span><span class="w">        </span><span class="n">配置熔断参数</span>
+<span class="w">       </span><span class="err">│</span><span class="w">                        </span><span class="err">│</span>
+<span class="w">       </span><span class="err">▼</span><span class="w">                        </span><span class="err">▼</span>
+<span class="w">  </span><span class="err">✅</span><span class="w"> </span><span class="n">验证熔断降级</span><span class="w">           </span><span class="err">✅</span><span class="w"> </span><span class="n">滑动窗口</span><span class="err">、</span><span class="n">阈值</span><span class="err">、</span>
+<span class="w">      </span><span class="n">真实效果</span><span class="w">               </span><span class="n">等待时间配置完成</span>
+
+<span class="err">💾</span><span class="w"> </span><span class="n">最终存档</span><span class="w"> </span><span class="o">[</span><span class="n">5min</span><span class="o">]</span>
+</code></pre></div>
+
+<h2 id="_3">🎒 本关涉及文件</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件</th>
+<th>动作</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>order-service/pom.xml</code></td>
+<td><strong>修改</strong>：加 Resilience4j 依赖</td>
+<td>引入熔断器</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>order-service/application.yml</code></td>
+<td><strong>修改</strong>：加 Resilience4j 配置</td>
+<td>熔断参数</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>OrderService.java</code></td>
+<td><strong>修改</strong>：加 <code>@CircuitBreaker</code></td>
+<td>熔断保护</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-5">🔄 微循环 1：小怪战 · 回顾雪崩效应（5 分钟）</h2>
+<h3 id="_4">🎤 开场</h3>
+<blockquote>
+<p>👨‍🏫 上节课我们做了个实验：停了 payment-service，调下单接口。</p>
+<p>结果是什么？</p>
+<p>💀 <strong>500 Internal Server Error。</strong> 整个下单操作都失败了。</p>
+<p>就因为一个支付服务挂了，用户连商品都买不了——这叫<strong>雪崩效应</strong>。</p>
+<p><code>用户下单 → order-service → 调 payment-service（挂了！）
+                                   ↓
+                            order-service 抛异常
+                                   ↓
+                            返回 500，下单失败</code></p>
+<p>🤔 <em>但支付失败不代表订单不能创建啊？可以先创建订单（UNPAID），让用户稍后支付。</em></p>
+<p>对！这就是<strong>降级</strong>——在远程服务不可用时，提供一个兜底方案，而不是直接崩溃。</p>
+<p><strong>🎯 问题本质：远程调用必然失败。不处理失败，就会连锁崩溃。</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解雪崩效应 ✅<br />
+□ 理解熔断器三态模型<br />
+□ 加 @CircuitBreaker 注解<br />
+□ 配置熔断参数<br />
+□ 验证熔断效果</p>
+<hr />
+<h2 id="2-boss-10">🔄 微循环 2：🗡️ Boss 战 · 熔断器登场（10 分钟）</h2>
+<h3 id="_5">现实世界的保险丝</h3>
+<blockquote>
+<p>你家电路有个东西叫<strong>保险丝</strong>（现在叫空气开关）。</p>
+<p>电流太大 → 保险丝熔断 → 断电保护 → 排除故障 → 合闸恢复。</p>
+<p><strong>熔断器不是为了防止故障，而是防止故障扩散。</strong></p>
+</blockquote>
+<h3 id="_6">熔断器的三个状态</h3>
+<div class="codehilite"><pre><span></span><code>                            ┌─────────────┐
+                  ┌────────→│   CLOSED    │←────────┐
+                  │         │  （关闭=正常）│         │
+                  │         └──────┬──────┘         │
+                  │                │ 失败率超过阈值   │
+                  │                ▼                │
+                  │         ┌─────────────┐         │
+                  │         │    OPEN     │         │
+                  ├─────────│  （打开=熔断）│         │
+                  │         └──────┬──────┘         │
+                  │                │ 等待时间过后     │
+                  │                ▼                │
+                  │         ┌─────────────┐         │
+                  │         │  HALF_OPEN  │         │
+                  └─────────│ （半开=尝试）│─────────┘
+                            └─────────────┘
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CLOSED</strong>（关闭）</td>
+<td>正常状态</td>
+<td>请求正常通过，统计失败率</td>
+</tr>
+<tr>
+<td><strong>OPEN</strong>（打开）</td>
+<td>熔断状态</td>
+<td>请求直接走 fallback，不发起远程调用</td>
+</tr>
+<tr>
+<td><strong>HALF_OPEN</strong>（半开）</td>
+<td>试探状态</td>
+<td>放少量请求通过，看远程服务是否恢复</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🤔 <em>怎么判断要不要熔断？</em></p>
+<p>统计最近 N 次请求的失败率。比如最近 10 次请求中，失败超过 5 次（50%）→ 打开熔断器。</p>
+<p>然后等 10 秒，放 3 个请求试试（半开）。成功了 → 关闭熔断器。失败了 → 继续熔断。</p>
+<p>🗡️ <strong>Boss 雪崩之主，击破！</strong> ✅ 结论：熔断器 = 保险丝，防止故障扩散。</p>
+</blockquote>
+<hr />
+<h2 id="3-15">🔄 微循环 3：🏃 实战 · 加熔断保护（15 分钟）</h2>
+<h3 id="step-1">Step 1：加依赖</h3>
+<p><strong>📄 order-service/pom.xml 新增：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- 熔断降级 Resilience4j --&gt;</span>
+<span class="nt">&lt;dependency&gt;</span>
+<span class="w">    </span><span class="nt">&lt;groupId&gt;</span>org.springframework.cloud<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>spring-cloud-starter-circuitbreaker-resilience4j<span class="nt">&lt;/artifactId&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div>
+
+<h3 id="step-2">Step 2：加熔断注解</h3>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ fallback 方法签名不一致 → 必须和原方法参数一致 + 多一个 <code>Throwable</code> 参数，顺序不能错<br />
+❌ fallback 方法还在抛异常 → fallback 里不要抛异常，否则熔断没意义。记录日志，返回兜底结果<br />
+❌ <code>@CircuitBreaker(name = "payment")</code> 的 name 和配置不对应 → name 必须和 <code>application.yml</code> 里 <code>resilience4j.circuitbreaker.instances</code> 下的 key 一致<br />
+❌ 同一个类中调用带 <code>@CircuitBreaker</code> 的方法 → 熔断不生效！因为代理不拦截内部调用。必须从外部注入调用<br />
+❌ 忘了加 resilience4j 依赖 → 注解不生效，启动可能报错</p>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">在</span><span class="w"> </span><span class="k">order</span><span class="o">-</span><span class="n">service</span><span class="w"> </span><span class="n">的</span><span class="w"> </span><span class="n">OrderService</span><span class="w"> </span><span class="n">中</span><span class="err">：</span>
+<span class="mf">1.</span><span class="w"> </span><span class="n">给</span><span class="w"> </span><span class="n">initiatePayment</span><span class="p">()</span><span class="w"> </span><span class="n">方法加</span><span class="w"> </span><span class="nv">@CircuitBreaker</span><span class="w"> </span><span class="n">注解</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">&quot;payment&quot;</span><span class="err">，</span><span class="n">fallbackMethod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ss">&quot;paymentFallback&quot;</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">fallback</span><span class="w"> </span><span class="n">方法签名一致</span><span class="err">，</span><span class="n">多一个</span><span class="w"> </span><span class="n">Throwable</span><span class="w"> </span><span class="n">参数</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">fallback</span><span class="w"> </span><span class="n">方法打印日志</span><span class="err">，</span><span class="n">不抛异常</span><span class="err">（</span><span class="n">订单保持</span><span class="w"> </span><span class="n">UNPAID</span><span class="err">）</span>
+</code></pre></div>
+
+<p><strong>📄 OrderService.java 修改：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker</span><span class="p">;</span>
+
+<span class="nd">@Service</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">OrderService</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// ... 其他代码不变</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * 发起支付 —— 带熔断保护</span>
+<span class="cm">     * </span>
+<span class="cm">     * name = &quot;payment&quot; → 对应 application.yml 中的 resilience4j 配置</span>
+<span class="cm">     * fallbackMethod = &quot;paymentFallback&quot; → 熔断后调这个方法兜底</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="nd">@CircuitBreaker</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;payment&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">fallbackMethod</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;paymentFallback&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">initiatePayment</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">orderId</span><span class="p">,</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 调 payment-service 发起支付</span>
+<span class="w">        </span><span class="n">paymentClient</span><span class="p">.</span><span class="na">initiatePayment</span><span class="p">(</span><span class="n">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">                </span><span class="s">&quot;orderId&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">orderId</span><span class="p">,</span>
+<span class="w">                </span><span class="s">&quot;amount&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span>
+<span class="w">        </span><span class="p">));</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;====== 订单 &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">orderId</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; 支付请求已发送 ======&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * ★ 熔断降级的兜底方法</span>
+<span class="cm">     * </span>
+<span class="cm">     * 当 payment-service 调用失败或熔断器打开时，自动调用这个方法。</span>
+<span class="cm">     * 方法签名：参数和原方法一样，最后多一个 Throwable。</span>
+<span class="cm">     * </span>
+<span class="cm">     * 这里不抛异常，订单保持 UNPAID，用户可以稍后手动支付。</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">paymentFallback</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">orderId</span><span class="p">,</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">amount</span><span class="p">,</span><span class="w"> </span><span class="n">Throwable</span><span class="w"> </span><span class="n">t</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;====== 支付降级：订单 &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">orderId</span><span class="w"> </span>
+<span class="w">            </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; 暂时无法支付，保持 UNPAID ======&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;====== 失败原因：&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">t</span><span class="p">.</span><span class="na">getMessage</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; ======&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="c1">// ★ 不抛异常！订单依然是 UNPAID，后续可手动支付</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>关键规则：</strong><br />
+- <code>fallbackMethod</code> 的方法签名必须和原方法<strong>几乎一致</strong>，但<strong>多一个 Throwable 参数</strong><br />
+- fallback 方法里<strong>不要抛异常</strong>（否则熔断没意义）<br />
+- fallback 方法写在<strong>同一个类</strong>中</p>
+</blockquote>
+<h3 id="step-3">Step 3：加配置</h3>
+<p><strong>📄 order-service/application.yml 新增：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ---------- Resilience4j 熔断降级配置 ----------</span>
+<span class="nt">resilience4j</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">circuitbreaker</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">configs</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">default</span><span class="p">:</span><span class="w">                     </span><span class="c1"># 默认配置</span>
+<span class="w">        </span><span class="nt">sliding-window-size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span><span class="w">    </span><span class="c1"># 统计最近 10 次请求</span>
+<span class="w">        </span><span class="nt">failure-rate-threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">50</span><span class="w"> </span><span class="c1"># 失败率 ≥ 50% 时打开熔断器</span>
+<span class="w">        </span><span class="nt">wait-duration-in-open-state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10s</span><span class="w">  </span><span class="c1"># 熔断后等 10 秒再尝试</span>
+<span class="w">        </span><span class="nt">permitted-number-of-calls-in-half-open-state</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">  </span><span class="c1"># 半开时放 3 次试探</span>
+<span class="w">    </span><span class="nt">instances</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">payment</span><span class="p">:</span><span class="w">                     </span><span class="c1"># 对应 @CircuitBreaker(name = &quot;payment&quot;)</span>
+<span class="w">        </span><span class="nt">base-config</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w">       </span><span class="c1"># 继承默认配置</span>
+</code></pre></div>
+
+<blockquote>
+<p>👨‍🏫 <strong>这配置什么意思？</strong></p>
+<p><code>连续 10 次调用 payment-service，如果失败 ≥ 5 次（50%）
+    → 熔断器打开，后续请求直接走 fallback
+    → 10 秒后进入半开状态
+    → 放 3 个请求过去试试
+        → 全成功了 → 关闭熔断器（恢复正常）
+        → 有失败 → 继续熔断（再等 10 秒）</code></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■□□ 3/5<br />
+□ 理解雪崩效应 ✅<br />
+□ 理解熔断器三态模型 ✅<br />
+□ 加 @CircuitBreaker 注解 ✅<br />
+□ 配置熔断参数<br />
+□ 验证熔断效果</p>
+<blockquote>
+<p>💾 <strong>存档点 2：</strong> <code>@CircuitBreaker</code> 注解加上了。✅</p>
+</blockquote>
+<hr />
+<h2 id="4-10">🔄 微循环 4：🏃 实战 · 配置熔断参数（10 分钟）</h2>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ <code>failure-rate-threshold</code> 设太小 → 偶尔一次失败就触发熔断，正常波动也被拦截。建议 50% 起步<br />
+❌ <code>wait-duration-in-open-state</code> 设太短 → 刚熔断就放请求过去，又把远程打死了。建议至少 10 秒<br />
+❌ 只配了 <code>default</code> 没配 <code>instances</code> → 实例级别的配置会覆盖默认配置，别忘了给具体熔断器指定 <code>base-config</code><br />
+❌ YAML 缩进不对 → Resilience4j 配置层级多，缩进错了配置读不到。检查 YAML 格式</p>
+<blockquote>
+<p>每个参数都对应一个生产中的实际场景：</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>含义</th>
+<th>如果设太小</th>
+<th>如果设太大</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sliding-window-size</code></td>
+<td>10</td>
+<td>统计最近 N 次请求</td>
+<td>误差大，偶尔失败就熔断</td>
+<td>反应慢，要失败很多次才熔断</td>
+</tr>
+<tr>
+<td><code>failure-rate-threshold</code></td>
+<td>50%</td>
+<td>N 次中有多少失败就熔断</td>
+<td>容易误判，正常波动也熔断</td>
+<td>保护晚，已经造成影响</td>
+</tr>
+<tr>
+<td><code>wait-duration-in-open-state</code></td>
+<td>10s</td>
+<td>熔断后等多久再试</td>
+<td>频繁试探，把远程服务打死</td>
+<td>恢复正常慢，影响用户体验</td>
+</tr>
+<tr>
+<td><code>permitted-number-of-calls-in-half-open-state</code></td>
+<td>3</td>
+<td>半开时放几个请求试探</td>
+<td>样本太小，判断不准</td>
+<td>试探太多，可能再次打死</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>教学用默认值就够了。生产环境要根据实际业务调整。</p>
+</blockquote>
+<hr />
+<h2 id="5-boss-5">🔄 微循环 5：👻 隐藏 Boss · 验证熔断效果（5 分钟）</h2>
+<blockquote>
+<p>来点刺激的。停掉 payment-service，验证熔断降级是否生效。</p>
+</blockquote>
+<h3 id="_7">验证</h3>
+<p><strong>Step 1：停掉 payment-service</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 找到 payment-service 的进程</span>
+ps<span class="w"> </span>aux<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>payment-service
+
+<span class="c1"># 或者直接停掉 IDEA 中运行的 payment-service</span>
+</code></pre></div>
+
+<p><strong>Step 2：连续调下单接口</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 多调几次，触发熔断</span>
+<span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">15</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8083/api/orders<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;userId&quot;:1, &quot;productId&quot;:1, &quot;quantity&quot;:1}&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-m<span class="w"> </span>json.tool
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;---&quot;</span>
+<span class="k">done</span>
+</code></pre></div>
+
+<p><strong>观察控制台输出：</strong></p>
+<div class="codehilite"><pre><span></span><code>====== 支付降级：订单 5 暂时无法支付，保持 UNPAID ======
+====== 失败原因：Connection refused: payment-service ======
+</code></pre></div>
+
+<blockquote>
+<p>✅ <strong>关键验证：订单依然创建成功了！只是状态是 UNPAID（未支付）。</strong></p>
+<p>没有熔断保护时 → 订单创建失败（500）<br />
+有熔断保护时 → 订单创建成功（UNPAID），稍后可手动支付</p>
+</blockquote>
+<p><strong>Step 3：查看熔断器状态</strong></p>
+<blockquote>
+<p>Resilience4j 会在控制台输出熔断器状态变化：</p>
+<p><code>CircuitBreaker 'payment' changed status from CLOSED to OPEN</code></p>
+<p>💡 看到这条日志，说明熔断器生效了！</p>
+</blockquote>
+<p><strong>Step 4：重新启动 payment-service</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>payment-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+</code></pre></div>
+
+<blockquote>
+<p>等 10 秒（<code>wait-duration-in-open-state</code>），再调下单接口，熔断器会自动恢复为 CLOSED。</p>
+</blockquote>
+<hr />
+<h2 id="5">💾 最终存档（5 分钟）</h2>
+<h3 id="_8">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解雪崩效应</strong>：一个服务挂了可能导致连锁崩溃</li>
+<li>[x] 🗡️ <strong>Boss 战：熔断器</strong>：CLOSED → OPEN → HALF_OPEN 三态模型</li>
+<li>[x] 🏃 <strong>实战：@CircuitBreaker</strong>：加注解 + fallback 方法</li>
+<li>[x] 🏃 <strong>配置熔断参数</strong>：滑动窗口、阈值、等待时间、半开试探</li>
+<li>[x] 👻 <strong>隐藏 Boss</strong>：停掉 payment-service，订单依然创建成功</li>
+</ul>
+<h3 id="_9">📚 本课知识点总结</h3>
+<p><strong>1. 雪崩效应</strong><br />
+- 服务 A 调服务 B，B 挂了 → A 也挂 → 调 A 的也挂 → 连锁反应<br />
+- <strong>熔断器 = 防止故障扩散的最后一道防线</strong></p>
+<p><strong>2. 熔断器三态</strong><br />
+| 状态 | 请求怎么走 | 什么时候切换 |<br />
+|------|-----------|------------|<br />
+| CLOSED | 正常通过，统计失败率 | 失败率超阈值 → OPEN |<br />
+| OPEN | 直接走 fallback | 等待时间到 → HALF_OPEN |<br />
+| HALF_OPEN | 放少量请求试探 | 成功 → CLOSED；失败 → OPEN |</p>
+<p><strong>3. 关键参数</strong><br />
+- <code>sliding-window-size</code>：窗口大小（统计多少次请求）<br />
+- <code>failure-rate-threshold</code>：失败率阈值（多少百分比触发熔断）<br />
+- <code>wait-duration-in-open-state</code>：熔断持续时间（等多久再试）<br />
+- <code>permitted-number-of-calls-in-half-open-state</code>：半开试探次数</p>
+<p><strong>4. 降级 vs 熔断</strong><br />
+- <strong>熔断</strong>（Circuit Breaker）：保护机制，防止故障扩散<br />
+- <strong>降级</strong>（Fallback）：兜底方案，提供备用响应<br />
+- <strong>熔断触发后执行降级</strong>，但降级也可以在没熔断时手动触发</p>
+<h3 id="_10">📦 装备栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>Resilience4j</strong></td>
+<td>轻量级容错库，支持熔断、降级、限流、重试</td>
+</tr>
+<tr>
+<td>🌟 <strong>@CircuitBreaker</strong></td>
+<td>熔断器注解，自动统计失败率 + 执行降级</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_11">❓ 常见面试问题</h3>
+<p><strong>Q1：什么是雪崩效应？怎么防止？</strong></p>
+<blockquote>
+<p>面试官问："一个服务挂了，会导致整个系统崩溃吗？怎么防止？"<br />
+你就说："服务间的连锁故障就叫雪崩效应。A 调 B → B 挂 → A 也挂 → C 调 A 也挂。防止手段：<strong>熔断</strong>（快速失败，不让故障扩散）、<strong>限流</strong>（防止过载，保护后端）、<strong>隔离</strong>（线程池隔离，一个服务堵了不占其他服务的线程）、<strong>超时</strong>（设置调用超时，不让请求无限等待）。四者结合使用效果最好。"</p>
+</blockquote>
+<p><strong>Q2：熔断器的三个状态？</strong></p>
+<blockquote>
+<p>面试官问："熔断器有几个状态？怎么切换？"<br />
+你就说："三个状态：<strong>CLOSED</strong>（关闭=正常，统计失败率）→ 失败率超阈值 → <strong>OPEN</strong>（打开=熔断，直接走降级）→ 等待时间到 → <strong>HALF_OPEN</strong>（半开=试探，放少量请求通过）→ 成功就关闭，失败继续熔断。这个状态机设计保证了系统既能在出问题时快速保护，又能在恢复时自动试探。"</p>
+</blockquote>
+<p><strong>Q3：熔断和降级的区别？</strong></p>
+<blockquote>
+<p>面试官问："熔断和降级是一回事吗？"<br />
+你就说："<strong>不是一回事。熔断是原因，降级是手段。</strong> 熔断触发后执行降级（走 fallback 方法），但降级也可以独立使用——比如接口返回空数据时主动返回缓存数据也算降级。简单说：熔断是'出问题了为了保护系统而切断'，降级是'切断了之后给用户一个交代'。"</p>
+</blockquote>
+<p><strong>Q4：Resilience4j 和 Hystrix 有什么区别？</strong></p>
+<blockquote>
+<p>面试官问："你们用的熔断组件是什么？为什么选它？"<br />
+你就说："用 Resilience4j。Hystrix（Netflix）已进入维护状态不再更新。Resilience4j 是官方推荐的替代品，更轻量、模块化（熔断/限流/重试/隔离各一个包，按需引入）、支持 Java 8+、和 Spring Cloud 3.x 集成更好。<strong>新项目都用 Resilience4j，不用犹豫。</strong>"</p>
+</blockquote>
+<p><strong>Q5：滑动窗口是什么？</strong></p>
+<blockquote>
+<p>面试官问："熔断器怎么统计失败率的？"<br />
+你就说："用<strong>滑动窗口</strong>统计最近 N 次请求，不是所有历史请求。比如窗口大小=10，每次请求过来都统计'最近 10 次中有几次失败'，旧数据自动滑出窗口。这样能及时反映当前服务的健康状态——如果远程服务正在恢复，窗口能快速感知。"</p>
+</blockquote>
+<h3 id="_12">💡 带走一句话</h3>
+<blockquote>
+<p><strong>熔断器不是用来防止故障的，是用来防止故障扩散的。</strong> 微服务世界里，故障是必然的——你的目标是"优雅地失败"，而不是"永远不失败"。</p>
+</blockquote>
+<h3 id="_13">📝 回家作业（可选）</h3>
+<blockquote>
+<ol>
+<li>把 <code>sliding-window-size</code> 改成 3，<code>failure-rate-threshold</code> 改成 30%，观察是不是更容易触发熔断。</li>
+<li>把 payment-service 停掉，连续调 20 次下单接口，观察"OPEN → HALF_OPEN → CLOSED"的完整过程。</li>
+</ol>
+</blockquote>
+<h3 id="_14">🔗 承上启下：本课遗留问题 → 下节课解决</h3>
+<table>
+<thead>
+<tr>
+<th>本课的问题</th>
+<th>下节课解决</th>
+<th>方案预览</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个服务的配置散落在各自的 application.yml</td>
+<td><strong>Level 5：Nacos 配置中心</strong></td>
+<td>配置统一管理，动态刷新</td>
+</tr>
+<tr>
+<td>改配置要重启服务，太麻烦</td>
+<td><strong>Level 5：Nacos 配置中心</strong></td>
+<td>改完配置自动生效，不用重启</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一关 Level 5：改配置不用重启 · Nacos 配置中心</strong></p>
+<blockquote>
+<p>👨‍🏫 现在每个服务都有自己的 application.yml，改一个配置就要重启一次。</p>
+<p>下节课我们用 Nacos 配置中心——配置改完自动生效，服务不用重启。</p>
+<p>通关条件：把熔断器的阈值配置放到 Nacos，改配置后订单服务自动生效。</p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

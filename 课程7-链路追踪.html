@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 7/8 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="active">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-78">🎮 微服务勇者传说 · Level 7/8</h1>
+<blockquote>
+<p>追踪之眼 · Zipkin 链路追踪</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 40 分钟<br />
+<strong>🎯 通关成就：</strong> 用 Zipkin 可视化每个请求的完整调用链，快速定位故障点</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>给所有服务接入 Zipkin 链路追踪，可视化调用链</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>Micrometer Tracing</strong> + <strong>Zipkin</strong></td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>链路追踪</strong>、<strong>Trace 和 Span</strong>、<strong>采样率</strong></td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>混沌之链</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code>微循环 1 [5min]    ──→   微循环 2 [5min]    ──→   微循环 3 [15min]
+  ⚔️ 小怪战              🗡️ Boss 战              🏃 实战
+  请求出问题了在哪查        Zipkin 是什么           加 tracing 依赖
+       │                        │                  和配置
+       ▼                        ▼                       │
+  ✅ 理解链路追踪           ✅ 理解 Trace 和        🏃 继续
+      的必要性               Span 概念              启动 Zipkin
+                                                       │
+                                          继续 ⬆       ▼
+微循环 5 [5min]            微循环 4 [10min]    ←── 验证+查看
+  👻 隐藏Boss               🏃 实战                  Zipkin UI
+  不加 tracing 会怎样        查看 Zipkin UI               │
+       │                    理解调用链                    │
+       ▼                        ▼                       ▼
+  ✅ 理解 tracing           ✅ 能读懂追踪            ✅ 能看到调用链
+      不是默认开启的         数据                      
+
+💾 最终存档 [5min]
+</code></pre></div>
+
+<h2 id="_3">🎒 本关涉及文件</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件</th>
+<th>动作</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>所有 <code>pom.xml</code></td>
+<td><strong>修改</strong>：加 tracing 依赖</td>
+<td>Micrometer + Zipkin</td>
+</tr>
+<tr>
+<td>2</td>
+<td>所有 <code>application-tracing.yml</code></td>
+<td><strong>新增</strong></td>
+<td>链路追踪配置</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>docker-compose.yml</code></td>
+<td>已包含 Zipkin</td>
+<td>启动 Zipkin 服务</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-5">🔄 微循环 1：小怪战 · 请求出问题了在哪查（5 分钟）</h2>
+<h3 id="_4">🎤 开场</h3>
+<blockquote>
+<p>👨‍🏫 现在一个下单请求的完整路径：</p>
+<p><code>前端 → Gateway(8080) → order-service(8083)
+    → user-service(8081) 查用户
+    → product-service(8082) 查商品 + 扣库存
+    → payment-service(8084) 发起支付</code></p>
+<p>现在用户说："我下单成功了，但是等了 5 秒才返回。"</p>
+<p>🤔 <em>问题在哪？是哪个服务慢了？</em></p>
+<p>你只能去 4 个服务的日志里一个个翻。如果每个服务都部署了 3 个实例……<br />
+那就是 12 个日志文件。<strong>翻完天都黑了。</strong></p>
+<p><strong>🎯 问题本质：在分布式系统中，一个请求经过多个服务，没有一个全局的视角。</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解链路追踪必要性 ✅<br />
+□ 理解 Trace 和 Span 概念<br />
+□ 加 tracing 依赖和配置<br />
+□ 查看 Zipkin 调用链<br />
+□ 理解"全有或全无"原则</p>
+<hr />
+<h2 id="2-boss-zipkin-5">🔄 微循环 2：🗡️ Boss 战 · Zipkin 是什么（5 分钟）</h2>
+<h3 id="trace-span">Trace 和 Span</h3>
+<blockquote>
+<p><strong>Zipkin</strong> 是一个分布式链路追踪系统。它能回答：<strong>这个请求经过了哪些服务？每个服务花了多久？</strong></p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>一个下单请求的 Trace：
+
+Trace ID: abc-123-def-456（同一个请求的唯一标识）
+    │
+    ├── Span 1: Gateway（总耗时 5.2s）
+    │     └── Span 2: order-service.createOrder（5.0s）
+    │           ├── Span 3: user-service.getUserById（10ms）
+    │           ├── Span 4: product-service.getProductById（8ms）
+    │           ├── Span 5: product-service.deductStock（15ms）
+    │           └── Span 6: payment-service.initiatePayment（4.8s）⚡最慢！
+    │
+    └── 结论：支付服务慢了，不是别的服务的问题。
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>比喻</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trace</strong></td>
+<td>一次完整通话</td>
+<td>一个请求从网关到所有服务的完整路径</td>
+</tr>
+<tr>
+<td><strong>Span</strong></td>
+<td>通话中的一句对话</td>
+<td>一个服务内部的处理，或一次远程调用</td>
+</tr>
+<tr>
+<td><strong>Trace ID</strong></td>
+<td>通话编号</td>
+<td>贯穿所有服务的唯一 ID</td>
+</tr>
+<tr>
+<td><strong>Span ID</strong></td>
+<td>对话编号</td>
+<td>每个服务自己这一段</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>原理：每个服务在收到请求时，把 Trace ID 和 Span ID 通过 HTTP Header 往下传。<br />
+所有服务把数据上报到 Zipkin，Zipkin 按 Trace ID 把数据拼起来。</p>
+<p>🗡️ <strong>Boss 混沌之链，击破！</strong> ✅ 结论：Zipkin = 请求的全链路可视化的地图。</p>
+</blockquote>
+<hr />
+<h2 id="3-zipkin15">🔄 微循环 3：🏃 实战 · 接入 Zipkin（15 分钟）</h2>
+<h3 id="step-1-zipkin">Step 1：启动 Zipkin</h3>
+<blockquote>
+<p>Zipkin 已经在 docker-compose.yml 里了，运行时把注释去掉或直接启动：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 查看当前 docker-compose.yml（应该已经有 Zipkin 配置）</span>
+cat<span class="w"> </span>docker-compose.yml
+
+<span class="c1"># 启动 Nacos + Zipkin</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+
+<span class="c1"># 验证 Zipkin 是否启动成功</span>
+curl<span class="w"> </span>http://localhost:9411
+<span class="c1"># ✅ 返回 HTML 页面（Zipkin UI）</span>
+</code></pre></div>
+
+<blockquote>
+<p>打开浏览器访问 http://localhost:9411<br />
+✅ 看到 Zipkin 的搜索页面。</p>
+</blockquote>
+<h3 id="step-2-tracing">Step 2：加 tracing 依赖</h3>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ 只加了依赖没加配置 → 依赖和数据上报是两回事，必须配 <code>spring.zipkin.base-url</code> 和采样率<br />
+❌ 忘了加 <code>tracing</code> profile → 即使依赖加了，profile 没激活就不会上报数据。启动命令必须用 <code>--spring.profiles.active=nacos,tracing</code><br />
+❌ 采样率配了 <code>0.0</code> → <code>spring.tracing.sampling.probability=0.0</code> 表示采样 0%，一条数据都不会上报。开发环境配 <code>1.0</code>（100%），生产配 <code>0.1</code>（10%）<br />
+❌ Zipkin 地址写成 <code>localhost:9411</code> — 但服务在 Docker 里？→ 如果服务在 Docker 容器里，<code>localhost</code> 指向容器内部，要用 <code>zipkin:9411</code>（容器名）。如果服务在本机跑，用 <code>localhost:9411</code><br />
+❌ Micrometer Tracing 版本不对 → Spring Boot 3.x 使用 Micrometer Tracing（不是 Sleuth），Sleuth 只支持 Spring Boot 2.x</p>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">在每个微服务的 pom.xml 中加入链路追踪依赖：</span>
+<span class="n">1. Micrometer Tracing（生成追踪数据）</span>
+<span class="n">2. Brave（将数据发送到 Zipkin）</span>
+<span class="n">3. Zipkin Reporter（Zipkin 客户端）</span>
+
+<span class="n">Spring Boot 3.1.7。</span>
+</code></pre></div>
+
+<p><strong>📄 每个服务的 pom.xml 新增：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- Micrometer Tracing → 生成追踪数据 --&gt;</span>
+<span class="nt">&lt;dependency&gt;</span>
+<span class="w">    </span><span class="nt">&lt;groupId&gt;</span>io.micrometer<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>micrometer-tracing-bridge-brave<span class="nt">&lt;/artifactId&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+<span class="cm">&lt;!-- Zipkin Reporter → 把数据上报到 Zipkin 服务器 --&gt;</span>
+<span class="nt">&lt;dependency&gt;</span>
+<span class="w">    </span><span class="nt">&lt;groupId&gt;</span>io.zipkin.reporter2<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>zipkin-reporter-brave<span class="nt">&lt;/artifactId&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div>
+
+<blockquote>
+<p>版本号由父工程管理，不需要写。</p>
+</blockquote>
+<h3 id="step-3-tracing">Step 3：加 tracing 配置</h3>
+<blockquote>
+<p>每个服务新建 <code>application-tracing.yml</code>：</p>
+</blockquote>
+<p><strong>📄 每个服务的 <code>src/main/resources/application-tracing.yml</code>：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 链路追踪配置：激活后请求链路会发送到 Zipkin</span>
+<span class="c1"># 使用方式：--spring.profiles.active=tracing</span>
+<span class="c1">#</span>
+<span class="c1"># 前置条件：docker compose up -d 启动 Zipkin</span>
+<span class="c1"># Zipkin 控制台：http://localhost:9411</span>
+
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">tracing</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">sampling</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">probability</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span><span class="w">  </span><span class="c1"># 采样率 100%（开发全量，生产建议 0.1 = 10%）</span>
+<span class="w">  </span><span class="nt">zipkin</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">base-url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:9411</span><span class="w">  </span><span class="c1"># Zipkin 服务地址</span>
+</code></pre></div>
+
+<blockquote>
+<p>采样率 <code>1.0</code> = 100% 的请求都上报。生产环境建议 <code>0.1</code>（10%），因为全量采样会产生大量数据。</p>
+</blockquote>
+<h3 id="step-4">Step 4：启动服务并验证</h3>
+<blockquote>
+<p>现在同时激活 nacos + tracing 两个 profile：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 启动 order-service（同时注册到 Nacos + 开启链路追踪）</span>
+<span class="nb">cd</span><span class="w"> </span>order-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos,tracing
+</code></pre></div>
+
+<p><strong>其他服务同理，都用 <code>nacos,tracing</code> profile 启动。</strong></p>
+<blockquote>
+<p>调一次下单接口，产生追踪数据：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8080/api/orders<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer test&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;userId&quot;:1, &quot;productId&quot;:1, &quot;quantity&quot;:1}&#39;</span>
+</code></pre></div>
+
+<blockquote>
+<p>💾 <strong>存档点 2：</strong> 所有服务已接入 Zipkin，追踪数据开始上报。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■□□ 3/5<br />
+□ 理解链路追踪必要性 ✅<br />
+□ 理解 Trace 和 Span 概念 ✅<br />
+□ 加 tracing 依赖和配置 ✅<br />
+□ 查看 Zipkin 调用链<br />
+□ 理解"全有或全无"原则</p>
+<hr />
+<h2 id="4-zipkin-10">🔄 微循环 4：🏃 实战 · 在 Zipkin 中查看调用链（10 分钟）</h2>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ Zipkin UI 打开空白 → 确认 Zipkin 容器在运行：<code>docker compose ps | grep zipkin</code>，状态应该是 Up<br />
+❌ 搜索不到数据 → 检查时间范围是否选对了，默认可能只显示最近 15 分钟。先调几次接口再搜索<br />
+❌ 服务名下拉是空的 → 所有服务的 profile 都必须同时包含 <code>nacos</code> 和 <code>tracing</code>，少一个 tracing 这条链就断了<br />
+❌ 调用链不完整 → 链上每个服务都必须接入 tracing，一个没接链条就在那断了。检查每个服务的启动日志有没有"Tracing"相关输出<br />
+❌ 浏览器能打开但看不到 span → 采样率是不是 <code>1.0</code>？默认可能是 0.1，多调几次接口</p>
+<h3 id="_5">查看追踪数据</h3>
+<blockquote>
+<ol>
+<li>打开 http://localhost:9411</li>
+<li>点击上方的 "Run Query" 按钮（或直接点搜索）</li>
+<li>在 Service Name 下拉框中选择 <code>order-service</code></li>
+<li>设置时间范围为"最近 5 分钟"</li>
+<li>点击搜索按钮</li>
+</ol>
+<p>✅ 应该能看到一条或多条调用记录。</p>
+</blockquote>
+<h3 id="_6">读懂追踪数据</h3>
+<p><strong>点击一条追踪记录，你会看到类似这样的信息：</strong></p>
+<div class="codehilite"><pre><span></span><code>Trace ID: a1b2c3d4e5f6...
+
+Services: 5 个服务参与
+Spans: 7 个 span
+
+时间线 (从 gateway 到 payment-service)：
+──────────────────────────────────────────────────────────
+gateway:       ████████████████████████████ 5.2s
+order-service:   ██████████████████████████ 5.0s
+  user-service:    ██ 10ms                   ← 很快
+  product-service:  ██ 8ms + ██ 15ms         ← 很快
+  payment-service:   ████████████████████ 4.8s  ⚡最慢
+</code></pre></div>
+
+<blockquote>
+<p><strong>怎么读：</strong></p>
+<ul>
+<li>横轴是时间，越长 = 越慢</li>
+<li>缩进表示调用层级（谁调了谁）</li>
+<li>红色/黄色标记 = 错误或超时</li>
+</ul>
+<p>💡 <strong>如果看不到数据：</strong><br />
+1. 确认所有服务都以 <code>tracing</code> profile 启动<br />
+2. 确认 Zipkin 在运行（<code>docker compose ps</code>）<br />
+3. 确认采样率配了 <code>1.0</code>（默认可能是 0.1 = 10%）<br />
+4. 多调几次接口，Zipkin 有延迟</p>
+<p>💾 <strong>存档点 3：</strong> 能在 Zipkin 中看到完整的调用链。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■□ 4/5<br />
+□ 理解链路追踪必要性 ✅<br />
+□ 理解 Trace 和 Span 概念 ✅<br />
+□ 加 tracing 依赖和配置 ✅<br />
+□ 查看 Zipkin 调用链 ✅<br />
+□ 理解"全有或全无"原则</p>
+<hr />
+<h2 id="5-boss-tracing-5">🔄 微循环 5：👻 隐藏 Boss · 不加 tracing 配置会怎样（5 分钟）</h2>
+<blockquote>
+<p>停掉一个服务，用不带 tracing profile 的方式启动：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 启动 order-service 但不带 tracing profile</span>
+<span class="nb">cd</span><span class="w"> </span>order-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+</code></pre></div>
+
+<blockquote>
+<p>调几次接口，去 Zipkin 搜 <code>order-service</code> 的追踪数据。</p>
+<p><strong>结果：Zipkin 里看不到 order-service 的数据了</strong>（但其他服务如果还在 tracing 模式下，它们的数据依然能上报）。</p>
+<p>因为 <strong>tracing 不是默认行为</strong>——它是通过 profile 选择性开启的。<br />
+所有服务都得加 tracing 配置，链路才是完整的。<br />
+少一个服务，链就断了。</p>
+<p>👻 <strong>道理：链路追踪是"全有或全无"——只要有一个服务没接入，链条就断了。</strong></p>
+</blockquote>
+<hr />
+<h2 id="5">💾 最终存档（5 分钟）</h2>
+<h3 id="_7">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解痛点</strong>：请求跨 4 个服务，出问题不知道查哪个</li>
+<li>[x] 🗡️ <strong>Boss 战：Zipkin</strong>：Trace + Span 概念</li>
+<li>[x] 🏃 <strong>实战：接入 Zipkin</strong>：加依赖 + 配置 + 启动</li>
+<li>[x] 🏃 <strong>查看追踪</strong>：读懂 Zipkin UI 中的调用链</li>
+<li>[x] 👻 <strong>隐藏 Boss</strong>：所有服务必须都接入，链条才完整</li>
+</ul>
+<h3 id="_8">📚 本课知识点总结</h3>
+<p><strong>1. Trace 和 Span</strong><br />
+- <strong>Trace</strong>：一个请求从入口到所有服务的完整路径<br />
+- <strong>Span</strong>：每个服务内部的处理（或一次远程调用）<br />
+- <strong>Trace ID</strong>：贯穿所有服务的唯一 ID，通过 HTTP Header 传递</p>
+<p><strong>2. 采样率</strong><br />
+- <code>1.0</code> = 100% 采样（开发环境）<br />
+- <code>0.1</code> = 10% 采样（生产环境，减少性能开销）<br />
+- 采样率越高，数据越准确，但存储和性能开销越大</p>
+<p><strong>3. Micrometer Tracing 架构</strong></p>
+<div class="codehilite"><pre><span></span><code>应用代码 → Micrometer Tracing API → Brave（Zipkin 客户端）→ Zipkin 服务器
+</code></pre></div>
+
+<h3 id="_9">📦 装备栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>Micrometer Tracing</strong></td>
+<td>新一代链路追踪 API（替代了 Sleuth）</td>
+</tr>
+<tr>
+<td>🌟 <strong>Zipkin</strong></td>
+<td>链路追踪可视化 UI</td>
+</tr>
+<tr>
+<td>🌟 <strong>Brave</strong></td>
+<td>Zipkin 的 Java 客户端，负责发送数据</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">❓ 常见面试问题</h3>
+<p><strong>Q1：链路追踪解决什么问题？</strong></p>
+<blockquote>
+<p>面试官问："微服务为什么需要链路追踪？"<br />
+你就说："分布式系统中一个请求经过多个服务，出问题就像在黑夜里找东西——你知道东西丢了，不知道在哪丢的。链路追踪通过 <strong>Trace ID</strong> 把所有服务的数据串联起来，可视化展示每个服务的耗时和状态。让'哪个服务慢了、哪个报错了'一目了然。"</p>
+</blockquote>
+<p><strong>Q2：Trace ID 是怎么传递的？</strong></p>
+<blockquote>
+<p>面试官问："Trace ID 怎么在服务之间传递的？"<br />
+你就说："通过 <strong>HTTP Header</strong> 传递。网关收到请求时生成 Trace ID → 通过 Header（如 <code>X-B3-TraceId</code>）传给下游服务 → 下游服务继续往下传。所有服务把数据上报到 Zipkin，Zipkin 按 Trace ID 聚合。所以链路追踪是'全有或全无'——只要有一个服务没接，链条就断了。"</p>
+</blockquote>
+<p><strong>Q3：采样率是什么？为什么要设置？</strong></p>
+<blockquote>
+<p>面试官问："采样率设多少合适？为什么不是 100%？"<br />
+你就说："采样率控制'多少比例的请求上报到追踪系统'。生产环境一般设 <strong>0.1（10%）</strong>，因为全量采样会产生海量数据，增加存储和网络开销。<strong>开发环境设 1.0（100%）</strong>，方便调试。注意：采样率是概率采样，不是固定间隔，流量低的时候可能一条都抓不到。"</p>
+</blockquote>
+<p><strong>Q4：Zipkin 和 SkyWalking 有什么区别？</strong></p>
+<blockquote>
+<p>面试官问："你们用 Zipkin 还是 SkyWalking？"<br />
+你就说："Zipkin 是<strong>埋点型</strong>（代码中集成，需要加依赖），SkyWalking 是<strong>探针型</strong>（基于 Java Agent，无侵入）。Zipkin 更轻量，适合中小项目；SkyWalking 功能更强（自带告警、拓扑图、JVM 监控），适合大型项目。<strong>国内企业用 SkyWalking 更多</strong>，因为功能更全、社区更活跃。但 Zipkin + Micrometer Tracing 的搭配和 Spring Cloud 生态集成更好。"</p>
+</blockquote>
+<h3 id="_11">💡 带走一句话</h3>
+<blockquote>
+<p><strong>没有链路追踪，排查分布式问题就像在黑夜里找东西——你知道东西丢了，不知道在哪丢的。</strong> Zipkin 就是那个手电筒。</p>
+</blockquote>
+<h3 id="_12">📝 回家作业（可选）</h3>
+<blockquote>
+<ol>
+<li>把采样率改成 <code>0.1</code>，调 10 次接口，看看 Zipkin 能抓到几条记录。</li>
+<li>停掉 product-service，调下单接口，去 Zipkin 看调用链的哪个 span 显示红色错误。</li>
+<li>在 Zipkin UI 中按"耗时排序"，找到最慢的服务。</li>
+</ol>
+</blockquote>
+<h3 id="_13">🔗 承上启下：本课遗留问题 → 下节课解决</h3>
+<table>
+<thead>
+<tr>
+<th>本课的问题</th>
+<th>下节课解决</th>
+<th>方案预览</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每次启动要开 5 个终端窗口，太麻烦</td>
+<td><strong>Level 8：Docker Compose</strong></td>
+<td>一条命令启动所有服务</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一关 Level 8：一条命令启动全家桶 · Docker Compose</strong></p>
+<blockquote>
+<p>👨‍🏫 现在你有 5 个服务 + Nacos + Zipkin，每次启动要开 7 个终端窗口。</p>
+<p>下节课我们把所有服务 Docker 化，一条命令启动全部——再也不用一个个手动启动了。</p>
+<p><strong>通关条件：<code>docker compose up -d</code> → 所有服务启动 → curl 调接口正常。</strong></p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

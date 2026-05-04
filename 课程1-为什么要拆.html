@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 1/8 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="active">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-18">🎮 微服务勇者传说 · Level 1/8</h1>
+<blockquote>
+<p>逃离单体 Dungeon</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 45 分钟<br />
+<strong>🎯 通关成就：</strong> 把一个单体应用拆成两个独立服务，并用 HTTP 让它们通话</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>单体 → 双服务 + HTTP 通信</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3（卡住了扣 1，存档点恢复）</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>RestTemplate</strong>（远程调用工具）</td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>服务拆分</strong>（按业务边界切分）</td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>单体巨兽、通信之墙</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code>微循环 1 [10min]    ──→    微循环 2 [5min]    ──→    微循环 3 [15min]
+  ⚔️ 小怪战                🗡️ Boss战 1              🏃 实战
+  耦合怪兽                 单体巨兽                  创建双生守卫
+       │                          │                          │
+       ▼                          ▼                          ▼
+  ✅ 理解单体问题            ✅ 确定拆分方案            ✅ 两个服务跑起来
+                                                                    │
+                                                                    ▼
+微循环 5 [5min]    ──→    微循环 4 [10min]   ──→    继续 ⬆
+  👻 隐藏Boss               🗡️ Boss战 2
+  宕机之影                  通信之墙
+       │                          │
+       ▼                          ▼
+  ✅ 体验分布式故障           ✅ 服务间 HTTP 通信
+
+💾 最终存档 [5min] ←── 总结 + 作业 + 下集预告
+</code></pre></div>
+
+<h2 id="_3">🎒 本关涉及文件</h2>
+<p>按创建顺序排列，每新建一个文件时可回来查：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件路径</th>
+<th>作用</th>
+<th>谁调用它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>minimall/pom.xml</code></td>
+<td>父工程，统一版本号</td>
+<td>所有子模块</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>minimall-common/pom.xml</code></td>
+<td>公共模块</td>
+<td>所有服务依赖</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>minimall-common/.../Result.java</code></td>
+<td>统一返回值包装</td>
+<td>所有 Controller + 调用方</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>minimall-common/.../UserDTO.java</code></td>
+<td>用户数据传输</td>
+<td>user-service Controller → 前端</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>minimall-common/.../ProductDTO.java</code></td>
+<td>商品数据传输</td>
+<td>product-service → 调用方</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>user-service/pom.xml</code></td>
+<td>用户服务模块</td>
+<td>-</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>user-service/.../UserApplication.java</code></td>
+<td>启动类</td>
+<td>Spring Boot</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>user-service/.../User.java</code></td>
+<td>用户实体 → users 表</td>
+<td>UserRepository</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>user-service/.../UserRepository.java</code></td>
+<td>数据库操作</td>
+<td>UserService</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>user-service/.../UserService.java</code></td>
+<td>注册/登录/查询逻辑</td>
+<td>UserController</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>user-service/.../UserController.java</code></td>
+<td>REST 接口</td>
+<td>前端 / 其他服务</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>user-service/.../application.yml</code></td>
+<td>配置端口 8081 + H2</td>
+<td>Spring 容器</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>product-service/pom.xml</code></td>
+<td>商品服务模块</td>
+<td>-</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>product-service/.../ProductApplication.java</code></td>
+<td>启动类</td>
+<td>Spring Boot</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>product-service/.../Product.java</code></td>
+<td>商品实体 → products 表</td>
+<td>ProductRepository</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>product-service/.../ProductRepository.java</code></td>
+<td>数据库操作</td>
+<td>ProductService</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>product-service/.../ProductService.java</code></td>
+<td>商品查询逻辑</td>
+<td>ProductController</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>product-service/.../ProductController.java</code></td>
+<td>REST 接口</td>
+<td>前端 / 其他服务</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>product-service/.../DataInitializer.java</code></td>
+<td>预置 4 个商品</td>
+<td>启动时自动执行</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>product-service/.../application.yml</code></td>
+<td>配置端口 8082 + H2</td>
+<td>Spring 容器</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>user-service/.../RestTemplateConfig.java</code></td>
+<td>远程调用客户端配置</td>
+<td>UserService</td>
+</tr>
+<tr>
+<td>22</td>
+<td>(user-service 新接口)</td>
+<td>查用户+同时查商品</td>
+<td>前端</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>💡 <strong>不用背文件路径！</strong> 这只是你的"地图"，迷路了回来查一下就行。</p>
+</blockquote>
+<hr />
+<h3 id="_4">⚡ 本课速查卡</h3>
+<p><strong>Maven 命令：</strong><br />
+| 命令 | 用途 |<br />
+|------|------|<br />
+| <code>mvn clean compile</code> | 编译项目 |<br />
+| <code>mvn spring-boot:run</code> | 启动 Spring Boot 服务 |<br />
+| <code>mvn clean package -DskipTests</code> | 打包成可执行 JAR |<br />
+| <code>mvn clean install</code> | 安装到本地仓库 |</p>
+<p><strong>curl 测试命令：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># POST 请求（注册）</span>
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8081/api/user/register<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;张三&quot;,&quot;password&quot;:&quot;123&quot;,&quot;email&quot;:&quot;z@test.com&quot;}&#39;</span>
+
+<span class="c1"># GET 请求（查用户）</span>
+curl<span class="w"> </span>http://localhost:8081/api/user/1
+
+<span class="c1"># GET 请求（查商品列表）</span>
+curl<span class="w"> </span>http://localhost:8082/api/products
+</code></pre></div>
+
+<p><strong>关键代码：RestTemplate 远程调用</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ★★★ 这行代码在远程调用 product-service 获取商品信息 ★★★</span>
+<span class="n">ProductDTO</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restTemplate</span><span class="p">.</span><span class="na">getForObject</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;http://localhost:8082/api/products/&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">productId</span><span class="p">,</span><span class="w"> </span><span class="n">ProductDTO</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="_5">🆘 本课常见错误</h3>
+<table>
+<thead>
+<tr>
+<th>😱 症状</th>
+<th>🔍 原因</th>
+<th>🛠️ 解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mvn: command not found</code></td>
+<td>Maven 没装或 PATH 没配</td>
+<td>检查 <code>mvn -version</code>，参考环境准备指南</td>
+</tr>
+<tr>
+<td><code>java: command not found</code></td>
+<td>JDK 没装或 JAVA_HOME 没配</td>
+<td>检查 <code>java -version</code>，重新配置环境变量</td>
+</tr>
+<tr>
+<td><code>Port 8081 already in use</code></td>
+<td>端口被另一个程序占用</td>
+<td><code>lsof -i :8081</code> → <code>kill -9 PID</code></td>
+</tr>
+<tr>
+<td>编译报错 <code>无法找到符号</code></td>
+<td>依赖没下载完 / 没配阿里云镜像</td>
+<td>检查 <code>~/.m2/settings.xml</code>，重跑 <code>mvn clean compile</code></td>
+</tr>
+<tr>
+<td>启动后请求报 404</td>
+<td>接口路径写错了</td>
+<td>检查 <code>@RequestMapping</code> 和 <code>@GetMapping</code> 的路径</td>
+</tr>
+<tr>
+<td>H2 控制台打不开</td>
+<td>没配 <code>spring.h2.console.enabled=true</code></td>
+<td>检查 application.yml</td>
+</tr>
+<tr>
+<td><code>curl: command not found</code></td>
+<td>没装 curl</td>
+<td>Mac: <code>brew install curl</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-10">🔄 微循环 1：小怪战 · 耦合怪兽（10 分钟）</h2>
+<h3 id="2">🎤 脱口秀开场（2 分钟）</h3>
+<blockquote>
+<p>👨‍🏫 欢迎来到《微服务生存指南》。这门课不叫《Spring Cloud 从入门到精通》——因为学微服务不是为了写代码好看，是为了<strong>活着</strong>。</p>
+<p>是你上线了新功能，页面崩了，运维大哥拉你开会的时候……你还活着。</p>
+<p>先定规矩：<strong>我不会让你背一行代码。</strong> 你带两样东西来就行：一个浏览器，一个脑子。</p>
+<p>脑子用来想"为什么"，AI 用来写"怎么做"。</p>
+<p>每节课都是一个 dungeon level：遇到一个搞不定的问题 → 推理解决方案 → 让 AI 写代码验证 → 存档。</p>
+<p>今天 Level 1：<strong>逃离单体 Dungeon</strong>。</p>
+</blockquote>
+<h3 id="8">📖 场景引入（8 分钟）</h3>
+<blockquote>
+<p><strong>场景：</strong> 你在一家创业公司，做了一个"校园商城"。两个核心功能：用户管理、商品管理。目前都在一个 Spring Boot 项目里，一个 jar 包，启动，运行，完美。</p>
+<p>🤔 <em>那不就完事了吗？没坏别修啊。我拆它干嘛？</em></p>
+<p>好问题。一个 jar 包三个人开发，确实不用拆。但剧情来了——</p>
+<p><strong>剧情 A（选课日）：</strong></p>
+<p>全校 2 万人同时刷商品列表。商品服务 CPU 飙到 99%，响应从 100ms 变成 5 秒。</p>
+<p>🤔 <em>那怎么办？加机器啊！</em></p>
+<p>你答对了。你把整个系统部署 10 份。</p>
+<p>🤔 <em>可是……用户注册模块只是简单查数据库，它根本不需要 10 份副本啊？</em></p>
+<p>没错。但你在一个 jar 包里，没法单独把"商品"放大 10 倍。你被迫把整个应用复制 10 份。</p>
+<p>🤔 <em>多出来的 9 份用户模块……不就是白花钱吗？</em></p>
+<p>对。老板看着云账单问你：这多出来的 9 台机器谁让开的？</p>
+<p><strong>剧情 B（改了一行代码，炸了另一个功能）：</strong></p>
+<p>你改了一行查商品列表的 SQL，加了排序。上线之后，用户注册报错了。</p>
+<p>🤔 <em>我改的是商品代码，关用户什么事？</em></p>
+<p>因为在一个工程里，你注入的那个公用类，在注册流程里也被用了。</p>
+<p>你只是去厨房倒了杯水，楼下邻居上来敲门说他家天花板漏水了。你不理解，但确实是你的问题。</p>
+<p><strong>🎯 问题本质：两个不相关的功能，被强行关在同一个进程里。</strong></p>
+<p>它们被迫共享资源、共享发布节奏、共享风险。</p>
+<p>就像你和室友合租——他打游戏到半夜，你第二天就没法考试。</p>
+<p>💾 <strong>存档点 1：</strong> 理解了什么情况下单体应用需要拆。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解单体拆分必要性 ✅<br />
+□ 确定拆分方案<br />
+□ 双服务启动运行<br />
+□ 服务间 HTTP 通信<br />
+□ 最终验证 + 总结</p>
+<hr />
+<h2 id="2-boss-5">🔄 微循环 2：🗡️ Boss 战 · 单体巨兽（5 分钟）</h2>
+<h3 id="_6">推理方案</h3>
+<blockquote>
+<p>👨‍🏫 解决方案很直觉：<strong>一个服务只做一件事。</strong></p>
+<p>按业务边界切开：用户管理拆成一个服务，商品管理拆成另一个。</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>单体应用                   拆开后
+┌──────────────┐       ┌──────────┐  ┌──────────┐
+│  用户管理      │       │ user     │  │ product  │
+│  商品管理      │  →   │ service  │  │ service  │
+│  (一个jar包)   │       │ (8081)   │  │ (8082)   │
+└──────────────┘       └──────────┘  └──────────┘
+</code></pre></div>
+
+<blockquote>
+<p>🤔 <em>拆开之后，user 怎么拿到 product 的数据？它们在不同进程里了。</em></p>
+<p>拆之前，UserService 可以直接 new ProductService()。拆之后——<strong>HTTP 调用。</strong> user-service 发一个 HTTP 请求到 product-service 拿数据。</p>
+<p>🗡️ <strong>Boss 单体巨兽，击破！</strong> ✅ 结论：拆成两个独立服务，通过 HTTP 通信。</p>
+</blockquote>
+<hr />
+<h2 id="3-15">🔄 微循环 3：🏃 实战 · 创造双生守卫（15 分钟）</h2>
+<blockquote>
+<p>👨‍🏫 一句话原则：<strong>把需求说清楚，让 AI 干活。</strong></p>
+</blockquote>
+<h3 id="step-1ai">Step 1：创建父工程（AI 生成）</h3>
+<blockquote>
+<p>打开 ChatGPT / Claude，输入以下提示词：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="n">我是一个 Java 初学者，要学微服务。</span>
+<span class="n">帮我创建一个 Maven 项目，要求：</span>
+<span class="n">1. 父工程叫 minimall，包含两个子模块：user-service、product-service</span>
+<span class="n">2. Spring Boot 3.1.7，JDK 17</span>
+<span class="n">3. 父工程只管理版本，不写业务代码</span>
+<span class="n">4. 子模块互相不依赖，独立部署</span>
+
+<span class="n">请输出完整的 pom.xml 和目录结构。</span>
+</code></pre></div>
+
+<blockquote>
+<p>🤔 <em>父工程是干啥的？</em></p>
+<p>就像你家的总电闸——它自己不费电（不写代码），但帮你管着每个房间的电路（统一版本号）。</p>
+<p>把 AI 给的代码复制进去，<code>mvn compile</code> 编译通过。</p>
+</blockquote>
+<p><strong>此时你创建了：</strong> <code>minimall/pom.xml</code> 和两个子模块的 pom.xml。</p>
+<blockquote>
+<p>🧐 <strong>不急，先看看 AI 生了什么——</strong></p>
+</blockquote>
+<h3 id="ai">🔍 AI 产出了什么？</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>关键内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minimall/pom.xml</code></td>
+<td>父工程，管版本</td>
+<td>声明了 Spring Boot 3.1.7、子模块列表</td>
+</tr>
+<tr>
+<td><code>user-service/pom.xml</code></td>
+<td>用户服务模块</td>
+<td>parent 指向 minimall，端口 8081</td>
+</tr>
+<tr>
+<td><code>product-service/pom.xml</code></td>
+<td>商品服务模块</td>
+<td>parent 指向 minimall，端口 8082</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai_1">✅ 怎么确认 AI 写的对？</h3>
+<ul>
+<li>[ ] 父工程只写版本管理，没有业务代码</li>
+<li>[ ] 两个子模块的 <code>&lt;parent&gt;</code> 都指向 <code>minimall</code></li>
+<li>[ ] <code>mvn compile</code> 编译通过（确认依赖下载成功）</li>
+</ul>
+<blockquote>
+<p>这 3 个 pom.xml 是整个项目的骨架，后面所有代码都长在这个骨架上。</p>
+</blockquote>
+<h3 id="step-2ai">Step 2：创作用户服务（AI 生成）</h3>
+<div class="codehilite"><pre><span></span><code><span class="err">在</span><span class="w"> </span><span class="n">user</span><span class="o">-</span><span class="n">service</span><span class="w"> </span><span class="err">中写一个</span><span class="w"> </span><span class="n">REST</span><span class="w"> </span><span class="n">API</span><span class="err">：</span>
+<span class="n">POST</span><span class="w"> </span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">user</span><span class="o">/</span><span class="n">register</span><span class="w">   </span><span class="err">→</span><span class="w"> </span><span class="err">注册（接收</span><span class="w"> </span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">password</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="err">）</span>
+<span class="n">POST</span><span class="w"> </span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">user</span><span class="o">/</span><span class="n">login</span><span class="w">      </span><span class="err">→</span><span class="w"> </span><span class="err">登录</span>
+<span class="n">GET</span><span class="w">  </span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">user</span><span class="o">/</span><span class="p">{</span><span class="n">id</span><span class="p">}</span><span class="w">       </span><span class="err">→</span><span class="w"> </span><span class="err">查询用户信息</span>
+
+<span class="err">要求：</span>
+<span class="o">-</span><span class="w"> </span><span class="err">三层结构（</span><span class="n">controller</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">service</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">repository</span><span class="err">）</span>
+<span class="o">-</span><span class="w"> </span><span class="err">数据用</span><span class="w"> </span><span class="n">H2</span><span class="w"> </span><span class="err">内存数据库，不需要手动安装</span>
+<span class="o">-</span><span class="w"> </span><span class="n">Spring</span><span class="w"> </span><span class="n">Boot</span><span class="w"> </span><span class="mf">3.1.7</span>
+<span class="o">-</span><span class="w"> </span><span class="err">每行代码都写中文注释，解释这段代码在干什么</span>
+<span class="o">-</span><span class="w"> </span><span class="err">端口用</span><span class="w"> </span><span class="mh">8081</span>
+
+<span class="err">请输出所有</span><span class="w"> </span><span class="n">Java</span><span class="w"> </span><span class="err">代码文件。</span>
+</code></pre></div>
+
+<p><strong>📄 代码解读：AI 给你生成了这些文件，带你逐一看懂——</strong></p>
+<blockquote>
+<p>👨‍🏫 <strong>目标是理解每层在干什么，不用背。后面每节课都是这个套路，看一遍就熟了。</strong></p>
+</blockquote>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ <code>pom.xml</code> 忘了加 <code>spring-boot-starter-web</code> 依赖 → 启动报错。确认依赖已添加再启动<br />
+❌ <code>@Entity</code> 类缺了 <code>@Id</code> 主键 → JPA 启动报错，检查实体类是否有 <code>@Id</code><br />
+❌ H2 控制台 404 → <code>application.yml</code> 是否配了 <code>spring.h2.console.enabled=true</code><br />
+❌ 端口被占用 → <code>lsof -i :8081</code> 看谁在占，<code>kill -9 PID</code> 或换端口<br />
+❌ <code>Result</code> 类找不到 → 确认 <code>minimall-common</code> 先 <code>mvn clean install</code> 了</p>
+<h4 id="1-userapplicationjava">① UserApplication.java — 启动类</h4>
+<p>每个 Spring Boot 服务都有一个启动类，是整个服务的入口点：</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.user</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.SpringApplication</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.autoconfigure.SpringBootApplication</span><span class="p">;</span>
+
+<span class="nd">@SpringBootApplication</span><span class="w">  </span><span class="c1">// ← 标记这是一个 Spring Boot 应用</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">UserApplication</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// ← 这行启动整个 Spring 容器和内嵌 Tomcat 服务器</span>
+<span class="w">        </span><span class="n">SpringApplication</span><span class="p">.</span><span class="na">run</span><span class="p">(</span><span class="n">UserApplication</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>就这么几行，不需要动它。它就是服务的"电源开关"。</p>
+</blockquote>
+<h4 id="2-userjava">② User.java — 实体（对应数据库表）</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.user.entity</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jakarta.persistence.*</span><span class="p">;</span>
+
+<span class="nd">@Entity</span><span class="w">                     </span><span class="c1">// ← 标记这是一个 JPA 实体</span>
+<span class="nd">@Table</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;users&quot;</span><span class="p">)</span><span class="w">      </span><span class="c1">// ← 对应的数据库表名</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">User</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Id</span>
+<span class="w">    </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span><span class="w">  </span><span class="c1">// ← 自增主键</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">unique</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span><span class="w">  </span><span class="c1">// ← 不为空、唯一（不能重名）</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">username</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">password</span><span class="p">;</span><span class="w">  </span><span class="c1">// 教学项目不做加密，实际项目中一定要加密！</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">email</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">User</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span><span class="w">  </span><span class="c1">// JPA 需要无参构造</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">User</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">password</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">email</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">username</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">password</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">email</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">email</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// getter / setter（AI 会生成，这里省略节省篇幅）</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>@Entity</code> + <code>@Id</code> 是最重要的两个注解——告诉 JPA"这是一个表"。<br />
+每个字段自动变成一列，<code>@Column</code> 控制约束（非空、唯一等）。</p>
+</blockquote>
+<h4 id="3-userrepositoryjava">③ UserRepository.java — 数据访问层</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.user.repository</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.user.entity.User</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.data.jpa.repository.JpaRepository</span><span class="p">;</span>
+
+<span class="c1">// 继承 JpaRepository → 自动获得 save()、findById()、findAll()、deleteById() 等</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">UserRepository</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">JpaRepository</span><span class="o">&lt;</span><span class="n">User</span><span class="p">,</span><span class="w"> </span><span class="n">Long</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 根据用户名查找（Spring Data JPA 根据方法名自动生成 SQL）</span>
+<span class="w">    </span><span class="n">User</span><span class="w"> </span><span class="nf">findByUsername</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">username</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>你没看错，<strong>就这一行自定义代码</strong>。Spring Data JPA 根据方法名 <code>findByUsername</code> 自动拼出 SQL：<br />
+<code>SELECT * FROM users WHERE username = ?</code>。这就是 Spring 的"约定优于配置"。</p>
+</blockquote>
+<h4 id="4-userservicejava">④ UserService.java — 业务逻辑层</h4>
+<p>核心代码：注册、登录、查询。重点是<strong> Entity 转 DTO </strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.user.service</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.common.dto.UserDTO</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.user.entity.User</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.user.repository.UserRepository</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Service</span><span class="p">;</span>
+
+<span class="nd">@Service</span><span class="w">  </span><span class="c1">// ← 标记这是一个 Service 组件，Spring 自动管理它的生命周期</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">UserService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// ★ 构造方法注入（推荐，比 @Autowired 更安全、更好测试）</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">UserRepository</span><span class="w"> </span><span class="n">userRepository</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">UserService</span><span class="p">(</span><span class="n">UserRepository</span><span class="w"> </span><span class="n">userRepository</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">userRepository</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userRepository</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 注册：先检查用户名是否被占用，没被占才存库 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">UserDTO</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">password</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">email</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">userRepository</span><span class="p">.</span><span class="na">findByUsername</span><span class="p">(</span><span class="n">username</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w">  </span><span class="c1">// 用户名已存在 → 返回 null，让 Controller 处理错误信息</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">User</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">User</span><span class="p">(</span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">password</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="p">);</span>
+<span class="w">        </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userRepository</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">user</span><span class="p">);</span><span class="w">  </span><span class="c1">// ← 存到数据库</span>
+<span class="w">        </span><span class="c1">// ★ 返回 DTO 而不是 Entity：不暴露 password</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">UserDTO</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="na">getId</span><span class="p">(),</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getUsername</span><span class="p">(),</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getEmail</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 登录：校验用户名和密码 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">UserDTO</span><span class="w"> </span><span class="nf">login</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">username</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">password</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">User</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userRepository</span><span class="p">.</span><span class="na">findByUsername</span><span class="p">(</span><span class="n">username</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">user</span><span class="p">.</span><span class="na">getPassword</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">password</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span><span class="w">  </span><span class="c1">// 校验失败</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">UserDTO</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="na">getId</span><span class="p">(),</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getUsername</span><span class="p">(),</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getEmail</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 根据 ID 查询用户 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">UserDTO</span><span class="w"> </span><span class="nf">getUserById</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">User</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">id</span><span class="p">).</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">UserDTO</span><span class="p">(</span><span class="n">user</span><span class="p">.</span><span class="na">getId</span><span class="p">(),</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getUsername</span><span class="p">(),</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getEmail</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>关键设计：Entity → DTO 转换。</strong> User 实体里有 password 字段，但 UserDTO 里没有。<br />
+这叫"数据脱敏"——你只返回你想让客户端看到的数据。</p>
+</blockquote>
+<h4 id="5-usercontrollerjava-rest">⑤ UserController.java — REST 接口层</h4>
+<p>接收 HTTP 请求，调用 Service，返回统一 JSON：</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.user.controller</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.common.api.Result</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.common.dto.UserDTO</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.user.service.UserService</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="nd">@RestController</span><span class="w">               </span><span class="c1">// ← 标记这是一个 REST 控制器（返回 JSON）</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">&quot;/api/user&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// ← 所有接口都以 /api/user 开头</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">UserController</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">UserService</span><span class="w"> </span><span class="n">userService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">UserController</span><span class="p">(</span><span class="n">UserService</span><span class="w"> </span><span class="n">userService</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">userService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * POST /api/user/register</span>
+<span class="cm">     * Body: {&quot;username&quot;:&quot;张三&quot;, &quot;password&quot;:&quot;123&quot;, &quot;email&quot;:&quot;z@test.com&quot;}</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/register&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">UserDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">register</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">UserDTO</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userService</span><span class="p">.</span><span class="na">register</span><span class="p">(</span>
+<span class="w">                </span><span class="n">body</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;username&quot;</span><span class="p">),</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;password&quot;</span><span class="p">),</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;email&quot;</span><span class="p">));</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="s">&quot;用户名已存在&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="n">user</span><span class="p">);</span><span class="w">  </span><span class="c1">// ← 统一包裹</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * POST /api/user/login</span>
+<span class="cm">     * Body: {&quot;username&quot;:&quot;张三&quot;, &quot;password&quot;:&quot;123&quot;}</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/login&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">UserDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">login</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">UserDTO</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userService</span><span class="p">.</span><span class="na">login</span><span class="p">(</span><span class="n">body</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;username&quot;</span><span class="p">),</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;password&quot;</span><span class="p">));</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="mi">401</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;用户名或密码错误&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="n">user</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/**</span>
+<span class="cm">     * GET /api/user/{id}</span>
+<span class="cm">     * 这个接口会被其他服务（如 order-service）远程调用</span>
+<span class="cm">     */</span>
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">&quot;/{id}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">UserDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getUser</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">UserDTO</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userService</span><span class="p">.</span><span class="na">getUserById</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="s">&quot;用户不存在&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="n">user</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>每个方法的模式都一样：调 Service → 判断结果 → 返回 Result。</strong><br />
+Result 统一格式：<code>{"code":200, "message":"成功", "data":{...}}</code>，<br />
+前端不管调哪个服务，解析方式都一样。</p>
+</blockquote>
+<h4 id="6-applicationyml">⑥ application.yml — 配置文件</h4>
+<div class="codehilite"><pre><span></span><code><span class="nt">server</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8081</span><span class="w">               </span><span class="c1"># 运行在 8081 端口</span>
+
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">datasource</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jdbc:h2:mem:user_db</span><span class="w">   </span><span class="c1"># H2 内存数据库，库名 user_db</span>
+<span class="w">    </span><span class="nt">driver-class-name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org.h2.Driver</span>
+<span class="w">  </span><span class="nt">jpa</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">hibernate</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">ddl-auto</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">update</span><span class="w">         </span><span class="c1"># 自动建表（开发利器，不用写 SQL）</span>
+<span class="w">    </span><span class="nt">show-sql</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">             </span><span class="c1"># 打印 SQL 到控制台，方便调试</span>
+<span class="w">  </span><span class="nt">h2</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">console</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">            </span><span class="c1"># 开启 H2 网页控制台</span>
+</code></pre></div>
+
+<blockquote>
+<p>H2 是内存数据库：重启数据就没了，但好处是不用安装、自动建表、<br />
+每个服务一个独立数据库（符合微服务的"数据库即服务"原则）。</p>
+</blockquote>
+<p><strong>📌 三层架构关系图：</strong></p>
+<div class="codehilite"><pre><span></span><code>HTTP 请求 → UserController（收请求、发响应）
+                ↓
+           UserService（处理业务逻辑）
+                ↓
+           UserRepository（操作数据库）
+                ↓
+           User (Entity) → users 表
+</code></pre></div>
+
+<blockquote>
+<p>各层各司其职：Controller 不管业务，Service 不管数据库，Repository 只管数据库。<br />
+职责清晰，多人才能协作。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>好了，代码看完了。复制进去，启动：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>user-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run
+</code></pre></div>
+
+<blockquote>
+<p>新开一个终端，验证注册：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:8081/api/user/register<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;张三&quot;,&quot;password&quot;:&quot;123&quot;,&quot;email&quot;:&quot;z@test.com&quot;}&#39;</span>
+</code></pre></div>
+
+<blockquote>
+<p>✅ 看到 JSON 响应。<strong>第一个微服务跑起来了！</strong></p>
+</blockquote>
+<p><strong>此时你创建了：</strong> user-service 的 6 个 Java 文件 + application.yml（参考上面的文件表 #6~#12）。</p>
+<blockquote>
+<p>❤️ <strong>HP 全恢复！</strong> 第一个服务跑起来了，不容易。</p>
+</blockquote>
+<h3 id="step-3ai">Step 3：创建商品服务（AI 生成）</h3>
+<div class="codehilite"><pre><span></span><code>同样三层结构，在 product-service（端口 8082）中：
+GET  /api/products      → 商品列表
+GET  /api/products/{id} → 商品详情
+
+数据用 H2 内存数据库，预置 4 个商品（课本、键盘、鼠标、显示器）。
+
+每行中文注释，Spring Boot 3.1.7。
+</code></pre></div>
+
+<p><strong>📄 代码解读：商品服务多了几个新概念——</strong></p>
+<blockquote>
+<p>👨‍🏫 <strong>跟 user-service 结构一样，但有三个新东西：BigDecimal（钱用这个）、扣库存逻辑、启动时预置数据。</strong></p>
+</blockquote>
+<h4 id="1-productjava">① Product.java — 商品实体</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.product.entity</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">jakarta.persistence.*</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.math.BigDecimal</span><span class="p">;</span><span class="w">  </span><span class="c1">// ★ 金额用 BigDecimal，不用 double！</span>
+
+<span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;products&quot;</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Product</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Id</span>
+<span class="w">    </span><span class="nd">@GeneratedValue</span><span class="p">(</span><span class="n">strategy</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">GenerationType</span><span class="p">.</span><span class="na">IDENTITY</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">price</span><span class="p">;</span><span class="w">   </span><span class="c1">// ★ BigDecimal：精度准确，不会出现 0.1+0.2=0.3000000004</span>
+
+<span class="w">    </span><span class="nd">@Column</span><span class="p">(</span><span class="n">nullable</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="n">stock</span><span class="p">;</span><span class="w">      </span><span class="c1">// 库存数量</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Product</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">Product</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="n">price</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="n">stock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">price</span><span class="p">;</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="nf">getId</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">id</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">getName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">BigDecimal</span><span class="w"> </span><span class="nf">getPrice</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">price</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="nf">getStock</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">stock</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">setStock</span><span class="p">(</span><span class="n">Integer</span><span class="w"> </span><span class="n">stock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">stock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stock</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>为什么 price 用 BigDecimal 不用 double？</strong> 因为 double 有精度问题：<br />
+<code>0.1 + 0.2 = 0.30000000000000004</code>，金融计算绝对不能忍。</p>
+</blockquote>
+<h4 id="2-productservicejava">② ProductService.java — 商品业务逻辑</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.product.service</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.common.dto.ProductDTO</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.product.entity.Product</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.product.repository.ProductRepository</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Service</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.stream.Collectors</span><span class="p">;</span>
+
+<span class="nd">@Service</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ProductService</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ProductRepository</span><span class="w"> </span><span class="n">productRepository</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ProductService</span><span class="p">(</span><span class="n">ProductRepository</span><span class="w"> </span><span class="n">productRepository</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">productRepository</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productRepository</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 获取所有商品（列表页用） */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">ProductDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getAllProducts</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">productRepository</span><span class="p">.</span><span class="na">findAll</span><span class="p">().</span><span class="na">stream</span><span class="p">()</span>
+<span class="w">                </span><span class="p">.</span><span class="na">map</span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProductDTO</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="na">getId</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">getName</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">getPrice</span><span class="p">(),</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="na">getStock</span><span class="p">()))</span>
+<span class="w">                </span><span class="p">.</span><span class="na">collect</span><span class="p">(</span><span class="n">Collectors</span><span class="p">.</span><span class="na">toList</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 获取单个商品详情 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">ProductDTO</span><span class="w"> </span><span class="nf">getProductById</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Product</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">id</span><span class="p">).</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">product</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ProductDTO</span><span class="p">(</span><span class="n">product</span><span class="p">.</span><span class="na">getId</span><span class="p">(),</span><span class="w"> </span><span class="n">product</span><span class="p">.</span><span class="na">getName</span><span class="p">(),</span><span class="w"> </span><span class="n">product</span><span class="p">.</span><span class="na">getPrice</span><span class="p">(),</span><span class="w"> </span><span class="n">product</span><span class="p">.</span><span class="na">getStock</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** ★ 扣库存：下单时调用，检查库存够不够 */</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">deductStock</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="w"> </span><span class="n">quantity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Product</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">id</span><span class="p">).</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">product</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">product</span><span class="p">.</span><span class="na">getStock</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">quantity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span><span class="w">  </span><span class="c1">// 商品不存在或库存不足</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="n">product</span><span class="p">.</span><span class="na">setStock</span><span class="p">(</span><span class="n">product</span><span class="p">.</span><span class="na">getStock</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">quantity</span><span class="p">);</span>
+<span class="w">        </span><span class="n">productRepository</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>deductStock()</code> 是订单服务的核心依赖——下单时先扣库存，扣成功才创建订单。<br />
+这只是教学实现，真实的扣库存要考虑并发问题（后续进阶）。</p>
+</blockquote>
+<h4 id="3-productcontrollerjava">③ ProductController.java — 商品接口</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.product.controller</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.common.api.Result</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.common.dto.ProductDTO</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.product.service.ProductService</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.Map</span><span class="p">;</span>
+
+<span class="nd">@RestController</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">&quot;/api/products&quot;</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">ProductController</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ProductService</span><span class="w"> </span><span class="n">productService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">ProductController</span><span class="p">(</span><span class="n">ProductService</span><span class="w"> </span><span class="n">productService</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">productService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 商品列表 GET /api/products */</span>
+<span class="w">    </span><span class="nd">@GetMapping</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&lt;</span><span class="n">ProductDTO</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">getAllProducts</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="n">productService</span><span class="p">.</span><span class="na">getAllProducts</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** 商品详情 GET /api/products/1 */</span>
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">&quot;/{id}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">ProductDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getProduct</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ProductDTO</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productService</span><span class="p">.</span><span class="na">getProductById</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">product</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="s">&quot;商品不存在&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="n">product</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="cm">/** ★ 扣库存 PUT /api/products/1/deduct  Body: {&quot;quantity&quot;:1} */</span>
+<span class="w">    </span><span class="nd">@PutMapping</span><span class="p">(</span><span class="s">&quot;/{id}/deduct&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">deductStock</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">boolean</span><span class="w"> </span><span class="n">success</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productService</span><span class="p">.</span><span class="na">deductStock</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">body</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="s">&quot;quantity&quot;</span><span class="p">));</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">success</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="s">&quot;库存不足&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="s">&quot;扣减成功&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>注意 <code>@PutMapping</code> 和 <code>@PathVariable</code> + <code>@RequestBody</code> 的组合用法。</p>
+</blockquote>
+<h4 id="4-datainitializerjava">④ DataInitializer.java — 启动时预置数据</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.product.config</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.product.entity.Product</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.minimall.product.repository.ProductRepository</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.CommandLineRunner</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Component</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.math.BigDecimal</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="nd">@Component</span><span class="w">  </span><span class="c1">// ← Spring 启动时会自动执行这个类</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">DataInitializer</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">CommandLineRunner</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ProductRepository</span><span class="w"> </span><span class="n">productRepository</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="nf">DataInitializer</span><span class="p">(</span><span class="n">ProductRepository</span><span class="w"> </span><span class="n">productRepository</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">this</span><span class="p">.</span><span class="na">productRepository</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productRepository</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">String</span><span class="p">...</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// 检查是否已有数据（防止每次重启重复插入）</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">productRepository</span><span class="p">.</span><span class="na">count</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+
+<span class="w">        </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Product</span><span class="o">&gt;</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">Product</span><span class="p">(</span><span class="s">&quot;微积分课本&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">&quot;49.00&quot;</span><span class="p">),</span><span class="w"> </span><span class="mi">100</span><span class="p">),</span>
+<span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">Product</span><span class="p">(</span><span class="s">&quot;Java编程思想&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">&quot;79.00&quot;</span><span class="p">),</span><span class="w"> </span><span class="mi">50</span><span class="p">),</span>
+<span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">Product</span><span class="p">(</span><span class="s">&quot;机械键盘&quot;</span><span class="p">,</span><span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">&quot;299.00&quot;</span><span class="p">),</span><span class="w"> </span><span class="mi">30</span><span class="p">),</span>
+<span class="w">                </span><span class="k">new</span><span class="w"> </span><span class="n">Product</span><span class="p">(</span><span class="s">&quot;电竞椅&quot;</span><span class="p">,</span><span class="w">      </span><span class="k">new</span><span class="w"> </span><span class="n">BigDecimal</span><span class="p">(</span><span class="s">&quot;1599.00&quot;</span><span class="p">),</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">        </span><span class="n">productRepository</span><span class="p">.</span><span class="na">saveAll</span><span class="p">(</span><span class="n">products</span><span class="p">);</span>
+<span class="w">        </span><span class="n">System</span><span class="p">.</span><span class="na">out</span><span class="p">.</span><span class="na">println</span><span class="p">(</span><span class="s">&quot;====== 商品数据初始化完成，共 &quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">products</span><span class="p">.</span><span class="na">size</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot; 个商品 ======&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>CommandLineRunner</code> 是 Spring Boot 的一个钩子接口——应用启动完成后自动执行 <code>run()</code> 方法。<br />
+用来做初始化数据、预热缓存等。这 4 个商品后面会贯穿整个课程。</p>
+</blockquote>
+<h4 id="5-applicationyml">⑤ application.yml</h4>
+<div class="codehilite"><pre><span></span><code><span class="nt">server</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8082</span>
+
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">datasource</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">jdbc:h2:mem:prod_db</span><span class="w">   </span><span class="c1"># 每个服务独立的数据库！</span>
+<span class="w">    </span><span class="nt">driver-class-name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org.h2.Driver</span>
+<span class="w">  </span><span class="nt">jpa</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">hibernate</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">ddl-auto</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">update</span>
+<span class="w">    </span><span class="nt">show-sql</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>每个服务一个独立数据库，是微服务的核心原则之一。</strong> 不能所有服务共享一个库。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>代码看完了，启动并验证：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>product-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8082/api/products
+</code></pre></div>
+
+<blockquote>
+<p>✅ 看到商品列表。<strong>第二个微服务也跑起来了！</strong></p>
+</blockquote>
+<p><strong>此时你创建了：</strong> product-service 的 7 个 Java 文件 + application.yml（参考 #13~#20）。</p>
+<blockquote>
+<p>🎉 <strong>你现在已经在运行两个微服务了！双生守卫召唤成功。</strong></p>
+<p>💾 <strong>存档点 2：</strong> 两个独立微服务同时运行。✅</p>
+<p>可以松一口气了。去喝杯水。</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■□□□ 2/5<br />
+□ 理解单体拆分必要性 ✅<br />
+□ 确定拆分方案 ✅<br />
+□ 双服务启动运行 ✅<br />
+□ 服务间 HTTP 通信<br />
+□ 最终验证 + 总结</p>
+<hr />
+<h2 id="4-boss-10">🔄 微循环 4：🗡️ Boss 战 · 通信之墙（10 分钟）</h2>
+<h3 id="_7">问题</h3>
+<blockquote>
+<p>👨‍🏫 好，两个服务跑起来了。现在回到场景：</p>
+<p>网页上要显示用户信息，还要带上他买的商品名称。</p>
+<p>用户数据在 user-service（8081），商品数据在 product-service（8082）。</p>
+<p>🤔 <em>怎么让 user-service 拿到 product-service 的数据？</em></p>
+<p>答对了——<strong>发 HTTP 请求</strong>。</p>
+<p>Spring 提供了 <strong>RestTemplate</strong>。翻译成人话：<strong>帮我去别的服务拿数据的工具。</strong></p>
+</blockquote>
+<h3 id="ai_2">AI 动手</h3>
+<blockquote>
+<p>在 user-service 里加一个功能：查用户的时候，同时调 product-service 拿到商品名称。</p>
+</blockquote>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">在</span><span class="w"> </span><span class="k">user</span><span class="o">-</span><span class="n">service</span><span class="w"> </span><span class="n">中增加功能</span><span class="err">：</span>
+
+<span class="mf">1.</span><span class="w"> </span><span class="n">新建</span><span class="w"> </span><span class="n">config</span><span class="o">/</span><span class="n">RestTemplateConfig</span><span class="p">.</span><span class="n">java</span><span class="err">：</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="nv">@Configuration</span><span class="w"> </span><span class="n">类</span><span class="err">，</span><span class="n">注入</span><span class="w"> </span><span class="n">RestTemplate</span><span class="w"> </span><span class="n">Bean</span>
+
+<span class="mf">2.</span><span class="w"> </span><span class="n">在</span><span class="w"> </span><span class="n">UserService</span><span class="w"> </span><span class="n">中注入</span><span class="w"> </span><span class="n">RestTemplate</span><span class="err">，</span><span class="n">增加方法</span><span class="err">：</span>
+<span class="w">   </span><span class="n">getUserWithProduct</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">userId</span><span class="p">)</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">先查用户信息</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">再用</span><span class="w"> </span><span class="n">RestTemplate</span><span class="w"> </span><span class="n">调用</span><span class="w"> </span><span class="nl">http</span><span class="p">:</span><span class="o">//</span><span class="nl">localhost</span><span class="p">:</span><span class="mi">8082</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">products</span><span class="o">/</span><span class="err">{</span><span class="n">productId</span><span class="err">}</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">把商品名拼到返回结果里</span>
+<span class="w">   </span><span class="o">-</span><span class="w"> </span><span class="n">关键行写注释</span><span class="err">：</span><span class="n">这里在远程调用</span><span class="w"> </span><span class="n">product</span><span class="o">-</span><span class="n">service</span>
+
+<span class="mf">3.</span><span class="w"> </span><span class="n">UserController</span><span class="w"> </span><span class="n">增加接口</span><span class="err">：</span>
+<span class="w">   </span><span class="k">GET</span><span class="w"> </span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">users</span><span class="o">/</span><span class="err">{</span><span class="n">id</span><span class="err">}</span><span class="o">/</span><span class="k">with</span><span class="o">-</span><span class="n">product</span>
+<span class="w">   </span><span class="n">返回</span><span class="err">：{</span><span class="ss">&quot;id&quot;</span><span class="err">:</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;name&quot;</span><span class="err">:</span><span class="ss">&quot;张三&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">&quot;productName&quot;</span><span class="err">:</span><span class="ss">&quot;机械键盘&quot;</span><span class="err">}</span>
+
+<span class="n">Spring</span><span class="w"> </span><span class="n">Boot</span><span class="w"> </span><span class="mf">3.1.7</span><span class="err">，</span><span class="n">每行中文注释</span><span class="err">。</span>
+</code></pre></div>
+
+<p><strong>📄 代码解读：这次是在已有代码上加新功能——</strong></p>
+<blockquote>
+<p>👨‍🏫 <strong>核心就一个东西：RestTemplate。它帮你发 HTTP 请求到其他服务，然后拿到返回的 JSON。</strong></p>
+</blockquote>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ URL 端口写成了 8081 → product-service 是 8082，别搞混<br />
+❌ 忘了加 <code>@Bean</code> → RestTemplate 没注册到 Spring 容器，注入时报 NullPointerException<br />
+❌ <code>getForObject()</code> 返回类型不匹配 → 第二个参数要和接口实际返回的类型一致，这里是 <code>ProductDTO.class</code><br />
+❌ product-service 没启动就调接口 → 先确认两个服务都在运行<br />
+❌ <code>ProductDTO</code> 找不到 → 确认 common 模块已编译且 user-service 正确依赖了它</p>
+<h4 id="1-resttemplateconfigjava-resttemplate">① RestTemplateConfig.java — 配置 RestTemplate</h4>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.user.config</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.context.annotation.Bean</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.context.annotation.Configuration</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.client.RestTemplate</span><span class="p">;</span>
+
+<span class="nd">@Configuration</span><span class="w">  </span><span class="c1">// ← 标记这是一个配置类，Spring 会读取里面的 @Bean</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">RestTemplateConfig</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="nd">@Bean</span><span class="w">  </span><span class="c1">// ← 把 RestTemplate 放到 Spring 容器中，其他地方可以直接注入</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">RestTemplate</span><span class="w"> </span><span class="nf">restTemplate</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">RestTemplate</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>就这么简单：<code>@Configuration</code> + <code>@Bean</code> = 告诉 Spring"帮我准备好这个对象，我要用"。</p>
+</blockquote>
+<h4 id="2-userservicejava">② 修改 UserService.java — 新增远程调用方法</h4>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ★ 注入 RestTemplate（就像注入 UserRepository 一样）</span>
+<span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">RestTemplate</span><span class="w"> </span><span class="n">restTemplate</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="nf">UserService</span><span class="p">(</span><span class="n">UserRepository</span><span class="w"> </span><span class="n">userRepository</span><span class="p">,</span><span class="w"> </span><span class="n">RestTemplate</span><span class="w"> </span><span class="n">restTemplate</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">userRepository</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userRepository</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="na">restTemplate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restTemplate</span><span class="p">;</span><span class="w">  </span><span class="c1">// ← 多了一个注入参数</span>
+<span class="p">}</span>
+
+<span class="cm">/**</span>
+<span class="cm"> * 查用户 + 查商品 —— 演示服务间远程调用</span>
+<span class="cm"> * 先查用户信息，再调 product-service 拿到商品名称，拼在一起返回</span>
+<span class="cm"> */</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getUserWithProduct</span><span class="p">(</span><span class="n">Long</span><span class="w"> </span><span class="n">userId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 1. 查本地数据库获取用户信息</span>
+<span class="w">    </span><span class="n">User</span><span class="w"> </span><span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userRepository</span><span class="p">.</span><span class="na">findById</span><span class="p">(</span><span class="n">userId</span><span class="p">).</span><span class="na">orElse</span><span class="p">(</span><span class="kc">null</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">user</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// ★★★ 2. 远程调用 product-service 获取商品信息 ★★★</span>
+<span class="w">    </span><span class="c1">// 这行代码发了一个 HTTP GET 请求到 product-service:8082</span>
+<span class="w">    </span><span class="c1">// 返回的 JSON 自动反序列化成 ProductDTO 对象</span>
+<span class="w">    </span><span class="n">ProductDTO</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">restTemplate</span><span class="p">.</span><span class="na">getForObject</span><span class="p">(</span>
+<span class="w">        </span><span class="s">&quot;http://localhost:8082/api/products/&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">userId</span><span class="p">,</span><span class="w"> </span><span class="n">ProductDTO</span><span class="p">.</span><span class="na">class</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// 3. 拼接结果</span>
+<span class="w">    </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HashMap</span><span class="o">&lt;&gt;</span><span class="p">();</span>
+<span class="w">    </span><span class="n">result</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">&quot;id&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getId</span><span class="p">());</span>
+<span class="w">    </span><span class="n">result</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">&quot;name&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">user</span><span class="p">.</span><span class="na">getUsername</span><span class="p">());</span>
+<span class="w">    </span><span class="n">result</span><span class="p">.</span><span class="na">put</span><span class="p">(</span><span class="s">&quot;productName&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">product</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">product</span><span class="p">.</span><span class="na">getName</span><span class="p">()</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">&quot;未知商品&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>关键就一行：<code>restTemplate.getForObject(url, 类型.class)</code>。<br />
+它帮你做了三件事：① 发 HTTP 请求 ② 等响应 ③ JSON 转 Java 对象。</p>
+</blockquote>
+<h4 id="3-usercontrollerjava">③ 修改 UserController.java — 新增接口</h4>
+<div class="codehilite"><pre><span></span><code><span class="cm">/**</span>
+<span class="cm"> * GET /api/users/{id}/with-product</span>
+<span class="cm"> * 返回用户信息 + 他买的商品名称（演示跨服务调用）</span>
+<span class="cm"> */</span>
+<span class="nd">@GetMapping</span><span class="p">(</span><span class="s">&quot;/{id}/with-product&quot;</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="nf">getUserWithProduct</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">userService</span><span class="p">.</span><span class="na">getUserWithProduct</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">error</span><span class="p">(</span><span class="s">&quot;用户不存在&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Result</span><span class="p">.</span><span class="na">success</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>注意 <code>ProductDTO</code> 是 <code>minimall-common</code> 模块里定义的，user-service 依赖了 common 模块所以可以直接用。<br />
+这也说明了为什么要有 common 模块——<strong>跨服务共享的数据类型放在公共模块里</strong>。</p>
+</blockquote>
+<hr />
+<blockquote>
+<p>复制代码，重启 user-service（先 Ctrl+C 停掉，再 <code>mvn spring-boot:run</code>）。</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8081/api/users/1/with-product
+</code></pre></div>
+
+<blockquote>
+<p>✅ 看到两个服务的数据拼在一起了。<strong>Boss 击破！</strong></p>
+</blockquote>
+<p><strong>此时你新增了：</strong> <code>RestTemplateConfig.java</code> + 修改了 <code>UserService.java</code> 和 <code>UserController.java</code>（#21~#22）。</p>
+<blockquote>
+<p>👨‍🏫 <strong>看一眼最核心的那行代码，大概长这样：</strong></p>
+<p><code>java
+// ★★★ 这行代码在远程调用 product-service 获取商品信息 ★★★
+ProductDTO product = restTemplate.getForObject(
+    "http://localhost:8082/api/products/" + productId, ProductDTO.class);</code></p>
+<p>🤔 <em>……就一行？</em></p>
+<p>对，就一行。<strong>这就是微服务之间最朴实的通信方式。</strong></p>
+<p>💾 <strong>存档点 3：</strong> 两个服务通过 HTTP 成功通信。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■□□ 3/5<br />
+□ 理解单体拆分必要性 ✅<br />
+□ 确定拆分方案 ✅<br />
+□ 双服务启动运行 ✅<br />
+□ 服务间 HTTP 通信 ✅<br />
+□ 最终验证 + 总结</p>
+<h3 id="4">战后复盘：灵魂拷问（4 分钟）</h3>
+<blockquote>
+<p>好，现在看我们写的代码，问三个问题：</p>
+<p><strong>❓问题 1：</strong></p>
+<p>🤔 <em>代码里写死了 "http://localhost:8082"……这不就是新版本的"写死"吗？</em></p>
+<p>之前数据写死在代码里，现在 URL 写死在代码里。</p>
+<p>product-service 明天部署到另一台机器，IP 变了怎么办？你改代码重新部署？</p>
+<p><strong>🔜 答案在第 2 课：服务发现（Nacos）——再也不用写 IP 地址。</strong></p>
+<p><strong>❓问题 2：</strong></p>
+<p>🤔 <em>product-service 停了，user-service 直接炸了。这也太脆弱了吧？</em></p>
+<p>有没有一种可能：product-service 没响应的时候，先返回"商品信息暂时加载不了"而不是页面崩了？</p>
+<p><strong>🔜 答案在第 4 课：熔断降级——别人挂了我不死。</strong></p>
+<p><strong>❓问题 3：</strong></p>
+<p>🤔 <em>每次调别的服务都要写 restTemplate.getForObject(url)……好麻烦，有没有更爽的？</em></p>
+<p><strong>🔜 答案在第 3 课：OpenFeign——像调本地方法一样调远程。</strong></p>
+</blockquote>
+<hr />
+<h2 id="5-boss-5">🔄 微循环 5：👻 隐藏 Boss · 宕机之影（5 分钟）</h2>
+<blockquote>
+<p>👨‍🏫 来点刺激的。把 product-service <strong>停了</strong>。</p>
+<p>Ctrl+C 停掉 product-service。再访问刚才那个接口：<br />
+<code>bash
+curl http://localhost:8081/api/users/1/with-product</code></p>
+<p>💀 500 Internal Server Error。</p>
+<p><strong>你遇到了微服务生涯的第一个分布式系统 bug——别人挂了你也活不好。</strong></p>
+<p>有了新能力，就有新麻烦。从一个单体变成两个互相依赖的服务，依赖意味着：别人挂了，你也跟着躺枪。</p>
+<p>👻 <strong>隐藏 Boss 出现！</strong> 它提醒你：拆分不是银弹，你得学会处理网络带来的新问题。</p>
+<p>💾 <strong>存档点 4：</strong> 亲眼看到了"分布式故障"。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■□ 4/5<br />
+□ 理解单体拆分必要性 ✅<br />
+□ 确定拆分方案 ✅<br />
+□ 双服务启动运行 ✅<br />
+□ 服务间 HTTP 通信 ✅<br />
+□ 最终验证 + 总结</p>
+<hr />
+<h2 id="5">💾 最终存档（5 分钟）</h2>
+<h3 id="_8">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解单体瓶颈</strong>：资源无法独立扩容、代码互相影响</li>
+<li>[x] 🗡️ <strong>Boss 战：单体巨兽</strong>：按业务边界拆分为独立服务</li>
+<li>[x] 🏃 <strong>实战：创造双生守卫</strong>：成功启动两个独立微服务</li>
+<li>[x] 🗡️ <strong>Boss 战：通信之墙</strong>：用 RestTemplate 打通 HTTP 通信</li>
+<li>[x] 👻 <strong>隐藏 Boss：宕机之影</strong>：亲手炸了一个服务，看到分布式故障</li>
+</ul>
+<h3 id="_9">📚 本课知识点总结</h3>
+<p><strong>1. 什么时候应该拆？</strong><br />
+| 场景 | 问题 | 结论 |<br />
+|------|------|------|<br />
+| 商品模块需要独立扩容 | 单体只能整体复制，浪费资源 | 需要拆分 |<br />
+| 改商品代码导致用户注册报错 | 代码耦合，互相影响 | 需要拆分 |<br />
+| 三个人同时开发不同功能 | 代码冲突频繁，部署互相牵制 | 需要拆分 |</p>
+<p><strong>2. 怎么拆？原则是什么？</strong><br />
+- 按<strong>业务边界</strong>划分（用户一个服务、商品一个服务）<br />
+- 每个服务<strong>独立部署、独立端口、独立数据库</strong><br />
+- 服务间<strong>互不依赖</strong>（不共享代码、不共享数据库）</p>
+<p><strong>3. 拆开后怎么通信？</strong><br />
+- 用 <strong>RestTemplate</strong> 发 HTTP 请求<br />
+- <code>restTemplate.getForObject(url, 返回类型.class)</code> — 一行代码搞定<br />
+- 需要知道对方的完整 URL（包括 IP 和端口）</p>
+<p><strong>4. 分布式系统带来了什么新问题？</strong><br />
+- <strong>网络不可靠</strong>——远程调用随时可能失败<br />
+- <strong>服务间依赖</strong>——一个挂了可能拖垮一片<br />
+- <strong>URL 硬编码</strong>——环境变了就要改代码（下一课解决）<br />
+- <strong>调用麻烦</strong>——每次写 URL + 解析 JSON（第三课解决）</p>
+<p><strong>5. 本课关键技术点</strong><br />
+- Maven 父工程：统一版本管理<br />
+- Spring Boot 三层架构：Controller → Service → Repository<br />
+- H2 内存数据库：开发调试方便，不用装数据库<br />
+- RestTemplate：Spring 提供的 HTTP 客户端</p>
+<h3 id="_10">📦 装备栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>RestTemplate</strong></td>
+<td>Spring 提供的 HTTP 请求工具，一行代码调用远程服务</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_11">⭐ 技能栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>技能</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>服务拆分</strong></td>
+<td>按业务边界把一个单体拆成多个独立部署的服务</td>
+</tr>
+<tr>
+<td>🌟 <strong>HTTP 通信</strong></td>
+<td>不同服务之间通过 HTTP 请求交换数据</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_12">❓ 常见面试问题</h3>
+<blockquote>
+<p>这些问题学完本课你应该能回答。面试被问到也能顶住。</p>
+</blockquote>
+<p><strong>Q1：为什么要从单体架构拆成微服务？</strong></p>
+<blockquote>
+<p>面试官问："你为什么要把单体拆成微服务？"<br />
+你就说："两个核心原因：①<strong>独立扩容</strong>——商品流量大只扩商品，不用复制用户模块浪费钱；②<strong>独立部署</strong>——改商品代码不影响用户服务，降低上线风险。"微服务本质是把"独立部署、独立扩容"的权利拿回来。"</p>
+</blockquote>
+<p><strong>Q2：微服务拆分的原则是什么？</strong></p>
+<blockquote>
+<p>面试官问："你们拆服务的标准是什么？"<br />
+你就说："按<strong>业务边界</strong>拆分。每个服务职责单一（Single Responsibility），独立部署、独立数据库、独立端口。不能为了拆而拆，拆出来的服务要有独立的业务价值。参考领域驱动设计（DDD）的限界上下文概念。"</p>
+</blockquote>
+<p><strong>Q3：微服务和单体相比有什么缺点？</strong></p>
+<blockquote>
+<p>面试官问："微服务有什么缺点？"<br />
+你就说："四个主要代价：①远程调用有网络开销和失败风险；②服务间依赖关系复杂，排查问题更难（需要链路追踪）；③运维成本更高（6个服务 vs 1个）；④数据一致性更难保证。<strong>微服务是权衡，不是银弹。</strong> 一个单体能解决的问题，不要强行上微服务。"</p>
+</blockquote>
+<p><strong>Q4：什么是服务间通信？有哪些方式？</strong></p>
+<blockquote>
+<p>面试官问："服务拆开后怎么通信的？"<br />
+你就说："最常见的是 <strong>HTTP REST 调用</strong>——用 RestTemplate 或 OpenFeign 发 HTTP 请求。高级一些的用<strong>消息队列</strong>做异步通信（RabbitMQ、Kafka），适合不需要实时响应的场景。选哪种取决于业务：实时查询用 HTTP，最终一致性场景用消息队列。"</p>
+</blockquote>
+<p><strong>Q5：拆得越细越好吗？</strong></p>
+<blockquote>
+<p>面试官问："一个服务拆多细才合适？"<br />
+你就说："<strong>不是越细越好。</strong> 拆得越多，服务间通信越复杂，运维成本越高。合适的粒度是：一个服务做的事情刚好够独立部署和扩容。刚开始从大业务边界切（用户、商品、订单），等业务复杂了再进一步拆分。<strong>拆分是手段，不是目的。</strong>"</p>
+</blockquote>
+<p><strong>Q6：RestTemplate 和直接调用本地方法有什么区别？</strong></p>
+<blockquote>
+<p>面试官问："远程调用和本地调用有什么区别？"<br />
+你就说："三个本质区别：①远程调用有<strong>网络延迟</strong>（ms 级 vs μs 级）；②远程调用<strong>可能失败</strong>（网络问题、对方宕机）；③远程调用需要<strong>序列化/反序列化</strong>（Java对象 ↔ JSON）。看起来调用方式一样，但可靠性天差地别。<strong>远程调用要当成可能失败的操作来处理。</strong>"</p>
+</blockquote>
+<h3 id="_13">💡 带走一句话</h3>
+<blockquote>
+<p>微服务的本质不是把代码拆开，是把<strong>独立部署、独立扩容</strong>的权利拿回来——代价是你得面对网络带来的新问题。</p>
+</blockquote>
+<h3 id="_14">📝 回家作业（可选）</h3>
+<blockquote>
+<ol>
+<li>把 product-service 的端口改成 8083，需要改几个地方？</li>
+<li>试试在 user-service 里不加 try-catch 调 product-service，product-service 停掉会发生什么？</li>
+</ol>
+<p>这两个作业不是让你写代码，是让你意识到：端口写死遍地是坑。为下一课做心理准备。</p>
+</blockquote>
+<h3 id="_15">🔗 承上启下：本课遗留问题 → 下节课解决</h3>
+<p>本课我们遇到了三个新问题，下一关开始逐个击破：</p>
+<table>
+<thead>
+<tr>
+<th>本课的问题</th>
+<th>下节课解决</th>
+<th>方案预览</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL 写死 <code>localhost:8082</code>，换了端口就要改代码</td>
+<td><strong>Level 2：服务注册</strong></td>
+<td>Nacos 自动发现服务，只用服务名不用 IP</td>
+</tr>
+<tr>
+<td>每次写 <code>restTemplate.getForObject(url)</code> 好麻烦</td>
+<td><strong>Level 3：声明式调用</strong></td>
+<td>OpenFeign 像调本地方法一样调远程</td>
+</tr>
+<tr>
+<td>product-service 停了 user-service 直接 500</td>
+<td><strong>Level 4：熔断降级</strong></td>
+<td>Resilience4j 别人挂了我不死</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一关 Level 2：服务注册 · Nacos 登场！</strong></p>
+<blockquote>
+<p>👨‍🏫 今天你手动写死了一个 URL，被坑了。</p>
+<p>下节课我给你一个东西，让你<strong>再也不用写 IP 地址</strong>。你只需要说"我要调 product-service"，它自动找到在哪里。</p>
+<p>通关条件：所有服务注册到 Nacos，互相通过服务名调用，不再写任何 IP 地址。</p>
+<p>下课！</p>
+</blockquote>
+<hr />
+<h2 id="ai_3">📎 附：本关 AI 提示词汇总</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>提示词用途</th>
+<th>文件产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 1</td>
+<td>创建 Maven 父工程 + 子模块</td>
+<td>pom.xml × 3</td>
+</tr>
+<tr>
+<td>Step 2</td>
+<td>user-service 三层结构（注册/登录/查用户）</td>
+<td>Java 文件 × 6 + yml</td>
+</tr>
+<tr>
+<td>Step 3</td>
+<td>product-service 商品接口 + 预置数据</td>
+<td>Java 文件 × 7 + yml</td>
+</tr>
+<tr>
+<td>Step 4</td>
+<td>RestTemplate 远程调用 product-service</td>
+<td>RestTemplateConfig + 改 Service + Controller</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_16">🆘 救命通道</h2>
+<ul>
+<li><strong>搞砸了？</strong> 完整代码在 <code>minimall/</code> 目录下，可以直接参考。</li>
+<li><strong>卡在某一步？</strong> 找 AI：「我是微服务新手，上一步做了 X，现在要做 Y，帮我检查哪里错了」</li>
+<li><strong>看不懂代码？</strong> 把代码复制给 AI：「我是新手，用两句话解释这段代码在干什么」</li>
+<li><strong>不知道文件在哪？</strong> 打开 <code>教案/项目地图.md</code>，按模块查文件位置和作用。</li>
+<li><strong>忘了学过的技能？</strong> 打开 <code>教案/技能树.md</code>，看看你到哪一关了。</li>
+</ul>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

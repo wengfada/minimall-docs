@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛠️ MiniMall 环境准备指南 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="active">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="minimall">🛠️ MiniMall 环境准备指南</h1>
+<blockquote>
+<p>所有课程开始前，先把装备配齐。预计耗时 20-30 分钟。</p>
+</blockquote>
+<hr />
+<h2 id="_1">📋 需要什么</h2>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>用途</th>
+<th>安装优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>JDK</strong></td>
+<td>17+</td>
+<td>编译运行 Java</td>
+<td>⭐ 必须</td>
+</tr>
+<tr>
+<td><strong>Maven</strong></td>
+<td>3.8+</td>
+<td>项目构建、依赖管理</td>
+<td>⭐ 必须</td>
+</tr>
+<tr>
+<td><strong>IntelliJ IDEA</strong></td>
+<td>任意</td>
+<td>写代码（社区版免费）</td>
+<td>⭐ 强烈推荐</td>
+</tr>
+<tr>
+<td><strong>Docker Desktop</strong></td>
+<td>最新</td>
+<td>运行 Nacos/Zipkin（Level 2+需要）</td>
+<td>⭐ 推荐</td>
+</tr>
+<tr>
+<td><strong>curl</strong></td>
+<td>任意</td>
+<td>测试 API</td>
+<td>✅ Mac 自带</td>
+</tr>
+<tr>
+<td><strong>Git</strong></td>
+<td>任意</td>
+<td>代码版本管理</td>
+<td>✅ Mac 自带</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-jdk-17">1️⃣ 安装 JDK 17</h2>
+<h3 id="macintel-apple-silicon">Mac（Intel / Apple Silicon 通用）</h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 下载 JDK 17（清华大学镜像，比官网快10倍）</span>
+wget<span class="w"> </span>https://mirrors.tuna.tsinghua.edu.cn/Adoptium/17/jdk/x64/mac/OpenJDK17U-jdk_x64_mac_hotspot_17.0.19_7.tar.gz
+
+<span class="c1"># 解压到 ~/tools 目录</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/tools
+tar<span class="w"> </span>-xzf<span class="w"> </span>OpenJDK17U-jdk_x64_mac_hotspot_17.0.19_7.tar.gz<span class="w"> </span>-C<span class="w"> </span>~/tools/
+
+<span class="c1"># 配置环境变量（编辑 ~/.zshrc 或 ~/.bash_profile）</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export JAVA_HOME=~/tools/jdk-17.0.19+7/Contents/Home&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.zshrc
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export PATH=$JAVA_HOME/bin:$PATH&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.zshrc
+<span class="nb">source</span><span class="w"> </span>~/.zshrc
+
+<span class="c1"># 验证</span>
+java<span class="w"> </span>-version
+<span class="c1"># 期待输出：openjdk version &quot;17.0.19&quot; 2025-04-15</span>
+<span class="c1">#          OpenJDK Runtime Environment ...</span>
+<span class="c1">#          OpenJDK 64-Bit Server VM ...</span>
+</code></pre></div>
+
+<blockquote>
+<p>❌ 不要用 Homebrew 装 JDK，国内 Homebrew 经常卡住。<br />
+✅ 直接下载 tar.gz 解压，永不出错。<br />
+⚠️ Apple Silicon (M1/M2/M3) 用户同样下载 x64 版本，Rosetta 自动转译，或下载 arm64 版本。</p>
+</blockquote>
+<h3 id="windows">Windows</h3>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">浏览器打开</span><span class="w"> </span><span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">mirrors</span><span class="mf">.</span><span class="n">tuna</span><span class="mf">.</span><span class="n">tsinghua</span><span class="mf">.</span><span class="n">edu</span><span class="mf">.</span><span class="n">cn</span><span class="o">/</span><span class="n">Adoptium</span><span class="o">/</span><span class="mf">17</span><span class="o">/</span><span class="n">jdk</span><span class="o">/</span><span class="n">x64</span><span class="o">/</span><span class="n">windows</span><span class="o">/</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">下载</span><span class="w"> </span><span class="kr">Open</span><span class="n">JDK17U</span><span class="o">-</span><span class="n">jdk_x64_windows_hotspot_17</span><span class="mf">.0.19</span><span class="n">_7</span><span class="mf">.</span><span class="n">msi</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">双击安装</span><span class="err">，</span><span class="n">一路</span><span class="w"> </span><span class="kr">Next</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">搜索</span><span class="s">&quot;环境变量&quot;</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">新建</span><span class="w"> </span><span class="n">JAVA_HOME</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">指向安装目录</span><span class="err">（</span><span class="n">如</span><span class="w"> </span><span class="n">C</span><span class="p">:</span><span class="err">\</span><span class="n">Program</span><span class="w"> </span><span class="n">Files</span><span class="err">\</span><span class="n">Eclipse</span><span class="w"> </span><span class="n">Adoptium</span><span class="err">\</span><span class="n">jdk</span><span class="o">-</span><span class="mf">17.</span><span class="n">x</span><span class="mf">.</span><span class="n">x</span><span class="err">）</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">编辑</span><span class="w"> </span><span class="n">Path</span><span class="w"> </span><span class="n">变量</span><span class="err">，</span><span class="n">添加</span><span class="w"> </span><span class="err">%</span><span class="n">JAVA_HOME%</span><span class="err">\</span><span class="n">bin</span>
+<span class="mf">6.</span><span class="w"> </span><span class="n">打开</span><span class="w"> </span><span class="kr">cmd</span><span class="err">，</span><span class="n">输入</span><span class="w"> </span><span class="n">java</span><span class="w"> </span><span class="o">-</span><span class="n">version</span><span class="w"> </span><span class="n">验证</span>
+</code></pre></div>
+
+<h3 id="linux">Linux</h3>
+<div class="codehilite"><pre><span></span><code>wget<span class="w"> </span>https://mirrors.tuna.tsinghua.edu.cn/Adoptium/17/jdk/x64/linux/OpenJDK17U-jdk_x64_linux_hotspot_17.0.19_7.tar.gz
+sudo<span class="w"> </span>tar<span class="w"> </span>-xzf<span class="w"> </span>OpenJDK17U-jdk_x64_linux_hotspot_17.0.19_7.tar.gz<span class="w"> </span>-C<span class="w"> </span>/opt/
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export JAVA_HOME=/opt/jdk-17.0.19+7&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export PATH=$JAVA_HOME/bin:$PATH&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+java<span class="w"> </span>-version
+</code></pre></div>
+
+<hr />
+<h2 id="2-maven">2️⃣ 安装 Maven</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 下载 Maven 3.9.6（清华大学镜像）</span>
+wget<span class="w"> </span>https://mirrors.tuna.tsinghua.edu.cn/apache/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+
+<span class="c1"># 解压</span>
+tar<span class="w"> </span>-xzf<span class="w"> </span>apache-maven-3.9.6-bin.tar.gz<span class="w"> </span>-C<span class="w"> </span>~/tools/
+
+<span class="c1"># 配置环境变量</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export MAVEN_HOME=~/tools/apache-maven-3.9.6&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.zshrc
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export PATH=$MAVEN_HOME/bin:$PATH&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.zshrc
+<span class="nb">source</span><span class="w"> </span>~/.zshrc
+
+<span class="c1"># 验证</span>
+mvn<span class="w"> </span>-version
+<span class="c1"># 期待输出：Apache Maven 3.9.6 ...</span>
+</code></pre></div>
+
+<h3 id="_2">配置阿里云镜像（重要！）</h3>
+<blockquote>
+<p>Maven 默认从中央仓库下载依赖，国内巨慢。换成阿里云镜像。</p>
+</blockquote>
+<p>创建或编辑 <code>~/.m2/settings.xml</code>：</p>
+<div class="codehilite"><pre><span></span><code><span class="nt">&lt;settings&gt;</span>
+<span class="w">  </span><span class="nt">&lt;mirrors&gt;</span>
+<span class="w">    </span><span class="nt">&lt;mirror&gt;</span>
+<span class="w">      </span><span class="nt">&lt;id&gt;</span>aliyunmaven<span class="nt">&lt;/id&gt;</span>
+<span class="w">      </span><span class="nt">&lt;name&gt;</span>阿里云公共仓库<span class="nt">&lt;/name&gt;</span>
+<span class="w">      </span><span class="nt">&lt;mirrorOf&gt;</span>central<span class="nt">&lt;/mirrorOf&gt;</span>
+<span class="w">      </span><span class="nt">&lt;url&gt;</span>https://maven.aliyun.com/repository/public<span class="nt">&lt;/url&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/mirror&gt;</span>
+<span class="w">  </span><span class="nt">&lt;/mirrors&gt;</span>
+<span class="nt">&lt;/settings&gt;</span>
+</code></pre></div>
+
+<p>配置完后试一下：<code>mvn help:system</code>，如果下载速度飞快就对了。</p>
+<hr />
+<h2 id="3-intellij-idea">3️⃣ 安装 IntelliJ IDEA</h2>
+<ol>
+<li>下载地址：https://www.jetbrains.com/idea/download/ （下载 Community 社区版，免费）</li>
+<li>安装后打开，安装插件：</li>
+<li><strong>Chinese (Simplified) Language Pack</strong> — 中文界面（选装）</li>
+<li>导入项目：File → Open → 选择 minimall 目录</li>
+</ol>
+<blockquote>
+<p>💡 不用 IDEA 也行，VS Code + Java Extension Pack 也可以。</p>
+</blockquote>
+<hr />
+<h2 id="4-docker-desktoplevel-2">4️⃣ 安装 Docker Desktop（Level 2 后需要）</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Mac: 直接下载安装</span>
+<span class="c1"># 访问 https://www.docker.com/products/docker-desktop/ 下载安装</span>
+
+<span class="c1"># 验证</span>
+docker<span class="w"> </span>--version
+docker<span class="w"> </span>compose<span class="w"> </span>version
+</code></pre></div>
+
+<blockquote>
+<p>如果下载 Docker Desktop 太慢，可以用 Colima + Docker CLI 代替，但建议直接用 Docker Desktop。</p>
+</blockquote>
+<hr />
+<h2 id="5">5️⃣ 一键验证</h2>
+<p>开个新终端，运行以下命令，全部通过就说明环境配好了：</p>
+<div class="codehilite"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;=== JDK ===&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>java<span class="w"> </span>-version<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;=== Maven ===&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>-version<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;=== curl ===&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>--version<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;=== Docker ===&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker<span class="w"> </span>--version<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">&quot;=== Git ===&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>--version
+</code></pre></div>
+
+<hr />
+<h2 id="_3">🆘 环境问题自救</h2>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>java: command not found</code></td>
+<td>JAVA_HOME 没配</td>
+<td>检查 <code>echo $JAVA_HOME</code>，重新 source</td>
+</tr>
+<tr>
+<td><code>mvn: command not found</code></td>
+<td>Maven PATH 没配</td>
+<td>检查 <code>echo $MAVEN_HOME</code>，重新 source</td>
+</tr>
+<tr>
+<td>Maven 下载依赖超慢</td>
+<td>没配阿里云镜像</td>
+<td>配 <code>~/.m2/settings.xml</code> 中的 mirror</td>
+</tr>
+<tr>
+<td><code>docker: command not found</code></td>
+<td>Docker Desktop 没装</td>
+<td>下载安装 Docker Desktop</td>
+</tr>
+<tr>
+<td>Maven 报错 <code>Unsupported class file major version</code></td>
+<td>JDK 版本不对</td>
+<td>确认是 JDK 17，不是其他版本</td>
+</tr>
+<tr>
+<td>终端配置完不生效</td>
+<td>没 source</td>
+<td><code>source ~/.zshrc</code> 或者重启终端</td>
+</tr>
+</tbody>
+</table>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

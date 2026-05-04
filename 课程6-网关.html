@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 6/8 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="active">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-68">🎮 微服务勇者传说 · Level 6/8</h1>
+<blockquote>
+<p>统一之门 · Spring Cloud Gateway</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 40 分钟<br />
+<strong>🎯 通关成就：</strong> 用 Spring Cloud Gateway 做统一入口，路由转发 + 鉴权过滤</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>创建网关服务，统一入口 + 路由转发 + 鉴权</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>Spring Cloud Gateway</strong>（API 网关）</td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>路由转发</strong>、<strong>GlobalFilter 鉴权</strong>、<strong>谓词匹配</strong></td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>端口迷宫</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code>微循环 1 [5min]    ──→   微循环 2 [10min]   ──→   微循环 3 [15min]
+  ⚔️ 小怪战              🗡️ Boss 战              🏃 实战
+  4 个端口记不住           API 网关概念              创建 gateway 模块
+       │                        │                       │
+       ▼                        ▼                       ▼
+  ✅ 理解统一入口           ✅ 理解网关原理           ✅ 路由配置完成
+      的必要性
+                                          继续 ⬆
+微循环 5 [5min]    ──→   微循环 4 [10min]
+  👻 隐藏Boss             🏃 实战
+  网关挂了会怎样            AuthFilter 鉴权
+       │                        │
+       ▼                        ▼
+  ✅ 理解网关高可用          ✅ 未登录请求被拦截
+
+💾 最终存档 [5min]
+</code></pre></div>
+
+<h2 id="_3">🎒 本关涉及文件</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件</th>
+<th>动作</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>gateway/pom.xml</code></td>
+<td><strong>新建</strong></td>
+<td>网关构建文件（基于 WebFlux）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>GatewayApplication.java</code></td>
+<td><strong>新建</strong></td>
+<td>网关启动类</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>gateway/application.yml</code></td>
+<td><strong>新建</strong></td>
+<td>路由配置</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>filter/AuthFilter.java</code></td>
+<td><strong>新建</strong></td>
+<td>鉴权过滤器</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>gateway/application-nacos.yml</code></td>
+<td><strong>新建</strong></td>
+<td>Nacos 模式路由</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-4-5">🔄 微循环 1：小怪战 · 4 个端口记不住（5 分钟）</h2>
+<h3 id="_4">🎤 开场</h3>
+<blockquote>
+<p>👨‍🏫 看你现在有多少个端口：</p>
+<table>
+<thead>
+<tr>
+<th>服务</th>
+<th>端口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user-service</td>
+<td>8081</td>
+</tr>
+<tr>
+<td>product-service</td>
+<td>8082</td>
+</tr>
+<tr>
+<td>order-service</td>
+<td>8083</td>
+</tr>
+<tr>
+<td>payment-service</td>
+<td>8084</td>
+</tr>
+<tr>
+<td>Nacos</td>
+<td>8848</td>
+</tr>
+</tbody>
+</table>
+<p>前端同学要调接口得记住 4 个端口。后端同学要启动 4 个服务。<br />
+运维同学要配置 4 个域名。</p>
+<p>🤔 <em>就不能统一成一个入口吗？</em></p>
+<p>能。<strong>API 网关 = 微服务的统一大门。</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解统一入口必要性 ✅<br />
+□ 理解网关原理<br />
+□ 路由配置完成<br />
+□ AuthFilter 鉴权<br />
+□ 理解网关高可用</p>
+<hr />
+<h2 id="2-boss-api-10">🔄 微循环 2：🗡️ Boss 战 · API 网关概念（10 分钟）</h2>
+<h3 id="_5">网关做了什么？</h3>
+<div class="codehilite"><pre><span></span><code>没有网关：                        有网关：
+
+前端 → user-service:8081         前端 → Gateway:8080
+    → product-service:8082              ├── /api/user/** → user-service
+    → order-service:8083                 ├── /api/products/** → product-service
+    → payment-service:8084               ├── /api/orders/** → order-service
+                                        └── /api/payments/** → payment-service
+</code></pre></div>
+
+<blockquote>
+<p><strong>网关的三个核心职责：</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>职责</th>
+<th>说明</th>
+<th>生活比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>路由转发</strong></td>
+<td>根据请求路径转发到对应服务</td>
+<td>🚪 <strong>小区大门</strong>——访客说找3栋，保安指路</td>
+</tr>
+<tr>
+<td><strong>鉴权过滤</strong></td>
+<td>统一校验请求是否合法</td>
+<td>🛂 <strong>安检</strong>——没带身份证不让进</td>
+</tr>
+<tr>
+<td><strong>请求聚合</strong></td>
+<td>合并多个服务的返回结果</td>
+<td>📦 <strong>快递驿站</strong>——多个包裹一起取</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gateway-vs-nginx">Gateway vs Nginx</h3>
+<blockquote>
+<p>🤔 <em>Nginx 也能做转发啊，为什么用 Spring Cloud Gateway？</em></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Nginx</th>
+<th>Spring Cloud Gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配置方式</td>
+<td>nginx.conf</td>
+<td>Java + application.yml</td>
+</tr>
+<tr>
+<td>动态路由</td>
+<td>改配置 reload</td>
+<td>集成 Nacos，自动感知新服务</td>
+</tr>
+<tr>
+<td>鉴权</td>
+<td>需要 Lua 脚本</td>
+<td>Java 代码，和业务集成简单</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>前端流量入口、静态资源</td>
+<td>微服务 API 网关</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Spring Cloud Gateway</strong> 是基于 <strong>WebFlux</strong>（响应式编程）的网关，不是传统的 Web MVC。<br />
+所以 gateway 模块不能用 <code>spring-boot-starter-web</code>，否则会冲突。</p>
+<p>🗡️ <strong>Boss 端口迷宫，击破！</strong> ✅ 结论：网关 = 统一入口 + 路由转发 + 鉴权。</p>
+</blockquote>
+<hr />
+<h2 id="3-15">🔄 微循环 3：🏃 实战 · 创建网关模块（15 分钟）</h2>
+<h3 id="step-1-gateway">Step 1：创建 gateway 模块</h3>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ gateway 里用了 <code>spring-boot-starter-web</code> → Gateway 基于 WebFlux，和 Web MVC 冲突。Gateway 模块<strong>不能</strong>有 <code>spring-boot-starter-web</code> 依赖<br />
+❌ 在 gateway 里写 <code>@RestController</code> → Gateway 基于 WebFlux，不是传统的 Servlet，不能用 <code>@RestController</code>。路由全部在 <code>application.yml</code> 中配置<br />
+❌ <code>spring-cloud-starter-gateway</code> 版本不对 → 确保和 Spring Boot 版本匹配（当前项目 3.1.7）<br />
+❌ 路由路径写错 → <code>Path=/api/user/**</code> 是两个星号表示匹配任意子路径，一个星号只匹配一级<br />
+❌ 忘了加 <code>lb://</code> 前缀 → 配合 Nacos 时必须用 <code>lb://service-name</code>，写成 <code>http://</code> 就是直接转发不走 Nacos 发现</p>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code>创建一个 Spring Cloud Gateway 模块 gateway，要求：
+1. 父工程是 minimall
+2. 基于 WebFlux（不是 Web MVC），不能有 spring-boot-starter-web
+3. 端口 8080
+4. 路由配置：将不同路径转发到对应服务
+   <span class="k">-</span> /api/user/** → http://localhost:8081
+   <span class="k">-</span> /api/products/** → http://localhost:8082
+   <span class="k">-</span> /api/orders/** → http://localhost:8083
+   <span class="k">-</span> /api/payments/** → http://localhost:8084
+5. 依赖 Nacos 服务发现（可选，配合 nacos profile）
+6. Spring Boot 3.1.7，Spring Cloud 2022.0.4
+</code></pre></div>
+
+<p><strong>📄 gateway/pom.xml：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;</span>
+<span class="nt">&lt;project</span><span class="w"> </span><span class="na">xmlns=</span><span class="s">&quot;http://maven.apache.org/POM/4.0.0&quot;</span>
+<span class="w">         </span><span class="na">xmlns:xsi=</span><span class="s">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span>
+<span class="w">         </span><span class="na">xsi:schemaLocation=</span><span class="s">&quot;http://maven.apache.org/POM/4.0.0 </span>
+<span class="s">         http://maven.apache.org/xsd/maven-4.0.0.xsd&quot;</span><span class="nt">&gt;</span>
+<span class="w">    </span><span class="nt">&lt;modelVersion&gt;</span>4.0.0<span class="nt">&lt;/modelVersion&gt;</span>
+<span class="w">    </span><span class="nt">&lt;parent&gt;</span>
+<span class="w">        </span><span class="nt">&lt;groupId&gt;</span>com.minimall<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">        </span><span class="nt">&lt;artifactId&gt;</span>minimall<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">        </span><span class="nt">&lt;version&gt;</span>1.0.0<span class="nt">&lt;/version&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/parent&gt;</span>
+<span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>gateway<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;name&gt;</span>MiniMall<span class="w"> </span>Gateway<span class="w"> </span>-<span class="w"> </span>网关<span class="nt">&lt;/name&gt;</span>
+<span class="w">    </span><span class="nt">&lt;description&gt;</span>统一入口，路由转发，鉴权过滤<span class="nt">&lt;/description&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;dependencies&gt;</span>
+<span class="w">        </span><span class="cm">&lt;!-- ★ WebFlux 网关，不是 Web MVC --&gt;</span>
+<span class="w">        </span><span class="nt">&lt;dependency&gt;</span>
+<span class="w">            </span><span class="nt">&lt;groupId&gt;</span>org.springframework.cloud<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">            </span><span class="nt">&lt;artifactId&gt;</span>spring-cloud-starter-gateway<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/dependency&gt;</span>
+<span class="w">        </span><span class="cm">&lt;!-- Nacos 服务发现（启用 lb:// 时需要） --&gt;</span>
+<span class="w">        </span><span class="nt">&lt;dependency&gt;</span>
+<span class="w">            </span><span class="nt">&lt;groupId&gt;</span>com.alibaba.cloud<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">            </span><span class="nt">&lt;artifactId&gt;</span>spring-cloud-starter-alibaba-nacos-discovery<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/dependency&gt;</span>
+<span class="w">        </span><span class="nt">&lt;dependency&gt;</span>
+<span class="w">            </span><span class="nt">&lt;groupId&gt;</span>com.minimall<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">            </span><span class="nt">&lt;artifactId&gt;</span>minimall-common<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/dependency&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/dependencies&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;build&gt;</span>
+<span class="w">        </span><span class="nt">&lt;plugins&gt;</span>
+<span class="w">            </span><span class="nt">&lt;plugin&gt;</span>
+<span class="w">                </span><span class="nt">&lt;groupId&gt;</span>org.springframework.boot<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">                </span><span class="nt">&lt;artifactId&gt;</span>spring-boot-maven-plugin<span class="nt">&lt;/artifactId&gt;</span>
+<span class="w">            </span><span class="nt">&lt;/plugin&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/plugins&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/build&gt;</span>
+<span class="nt">&lt;/project&gt;</span>
+</code></pre></div>
+
+<p><strong>📄 GatewayApplication.java：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.gateway</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.SpringApplication</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.autoconfigure.SpringBootApplication</span><span class="p">;</span>
+
+<span class="nd">@SpringBootApplication</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">GatewayApplication</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">SpringApplication</span><span class="p">.</span><span class="na">run</span><span class="p">(</span><span class="n">GatewayApplication</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>⚠️ <strong>注意：</strong> Gateway 基于 WebFlux，所以不能用 <code>@RestController</code>、<code>@Controller</code> 这些传统注解。<br />
+gateway 模块里不要有任何 RestController，路由配置全部在 application.yml 中。</p>
+</blockquote>
+<h3 id="step-2">Step 2：配置路由</h3>
+<p><strong>📄 gateway/src/main/resources/application.yml：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nt">server</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8080</span>
+
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">application</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gateway</span>
+
+<span class="w">  </span><span class="nt">cloud</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">gateway</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">routes</span><span class="p">:</span>
+<span class="w">        </span><span class="c1"># 用户服务：/api/user/** → user-service</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:8081</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/user/**</span>
+
+<span class="w">        </span><span class="c1"># 商品服务：/api/products/** → product-service</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">product-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:8082</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/products/**</span>
+
+<span class="w">        </span><span class="c1"># 订单服务：/api/orders/** → order-service</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:8083</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/orders/**</span>
+
+<span class="w">        </span><span class="c1"># 支付服务：/api/payments/** → payment-service</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">payment-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:8084</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/payments/**</span>
+</code></pre></div>
+
+<blockquote>
+<p>👨‍🏫 <strong>路由配置解释：</strong></p>
+<ul>
+<li><code>id</code>：路由名字，唯一就行</li>
+<li><code>uri</code>：转发到哪</li>
+<li><code>predicates</code>：匹配规则。<code>Path=/api/user/**</code> = 路径以 <code>/api/user/</code> 开头的请求走这个路由</li>
+</ul>
+<p>请求 <code>/api/user/register</code> → 匹配 <code>user-service</code> 路由 → 转发到 <code>http://localhost:8081/api/user/register</code></p>
+</blockquote>
+<h3 id="step-3">Step 3：验证路由</h3>
+<blockquote>
+<p>启动 gateway，测试路由是否正常：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>gateway<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run
+</code></pre></div>
+
+<blockquote>
+<p>所有服务都启动好后，测试：</p>
+<p>```bash</p>
+<h1 id="8081">通过网关注册用户（不再直接调 8081）</h1>
+<p>curl -X POST http://localhost:8080/api/user/register \<br />
+  -H "Content-Type: application/json" \<br />
+  -d '{"username":"李四","password":"456","email":"lisi@test.com"}'</p>
+<h1 id="_6">通过网关查商品</h1>
+<p>curl http://localhost:8080/api/products<br />
+```</p>
+<p>✅ <strong>所有请求都走网关 8080，不用记各个服务的端口了。</strong></p>
+</blockquote>
+<h3 id="step-4-nacos">Step 4：集成 Nacos（可选）</h3>
+<blockquote>
+<p>如果有 Nacos，路由配置也能用 <code>lb://</code> 模式：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># gateway/application-nacos.yml</span>
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">cloud</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">gateway</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">routes</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb://user-service</span><span class="w">  </span><span class="c1"># ← 从 Nacos 发现地址 + 负载均衡</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/user/**</span>
+</code></pre></div>
+
+<blockquote>
+<p>这样就不用在 gateway 里写死各服务的地址了。</p>
+<p>💾 <strong>存档点 2：</strong> Gateway 启动，路由转发正常。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■□□ 3/5<br />
+□ 理解统一入口必要性 ✅<br />
+□ 理解网关原理 ✅<br />
+□ 路由配置完成 ✅<br />
+□ AuthFilter 鉴权<br />
+□ 理解网关高可用</p>
+<hr />
+<h2 id="4-authfilter-10">🔄 微循环 4：🏃 实战 · AuthFilter 鉴权（10 分钟）</h2>
+<blockquote>
+<p>网关不只是"转发"，它还是<strong>统一的鉴权入口</strong>。</p>
+<p>以前每个服务都要自己写鉴权代码 → 重复劳动。<br />
+现在在网关写一次鉴权 → 所有服务都有了保护。</p>
+</blockquote>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">在</span><span class="w"> </span><span class="n">gateway</span><span class="w"> </span><span class="n">中写一个全局鉴权过滤器</span><span class="w"> </span><span class="n">AuthFilter</span><span class="err">：</span>
+<span class="mf">1.</span><span class="w"> </span><span class="n">实现</span><span class="w"> </span><span class="n">GlobalFilter</span><span class="w"> </span><span class="n">接口</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nv">@Order</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="n">优先执行</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">白名单路径</span><span class="err">（</span><span class="n">不需要</span><span class="w"> </span><span class="n">token</span><span class="err">）：</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="k">user</span><span class="o">/</span><span class="n">login</span><span class="err">、</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="k">user</span><span class="o">/</span><span class="n">register</span><span class="err">、</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">products</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">其他请求检查</span><span class="w"> </span><span class="n">Header</span><span class="w"> </span><span class="n">中是否有</span><span class="w"> </span><span class="k">Authorization</span>
+<span class="mf">4.</span><span class="w"> </span><span class="n">没有</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="n">返回</span><span class="w"> </span><span class="mi">401</span>
+<span class="mf">5.</span><span class="w"> </span><span class="n">有</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="n">放行</span><span class="err">（</span><span class="n">不做</span><span class="w"> </span><span class="n">JWT</span><span class="w"> </span><span class="n">校验</span><span class="err">，</span><span class="n">只演示概念</span><span class="err">）</span>
+</code></pre></div>
+
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ 忘了 <code>@Order(-1)</code> → 过滤器不指定顺序可能被其他过滤器覆盖，必须用 <code>@Order(-1)</code> 或实现 <code>Ordered</code> 接口<br />
+❌ 白名单路径用 <code>equals</code> 而不是 <code>startsWith</code> → <code>/api/products/1</code> 路径包含参数，用 <code>startsWith</code> 匹配前缀<br />
+❌ filter 方法返回类型错了 → <code>GlobalFilter.filter()</code> 返回 <code>Mono&lt;Void&gt;</code> 不是 <code>void</code>，WebFlux 是响应式的<br />
+❌ 设置了 401 但没调用 <code>setComplete()</code> → 只设置状态码不调用 <code>setComplete()</code> 请求会继续执行<br />
+❌ 返回 <code>chain.filter(exchange)</code> 忘了 return → 不放行的话请求会卡住</p>
+<p><strong>📄 AuthFilter.java：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="kn">package</span><span class="w"> </span><span class="nn">com.minimall.gateway.filter</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.cloud.gateway.filter.GatewayFilterChain</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.cloud.gateway.filter.GlobalFilter</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.core.annotation.Order</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.http.HttpStatus</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Component</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.server.ServerWebExchange</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">reactor.core.publisher.Mono</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.List</span><span class="p">;</span>
+
+<span class="cm">/**</span>
+<span class="cm"> * 全局鉴权过滤器 —— 检查请求是否带 token</span>
+<span class="cm"> * </span>
+<span class="cm"> * Gateway 的过滤器 = 守门员。</span>
+<span class="cm"> * 每个请求到达网关时，先经过过滤器，符合条件才转发。</span>
+<span class="cm"> * </span>
+<span class="cm"> * 教学版只演示概念，真实项目应该用 JWT 校验。</span>
+<span class="cm"> */</span>
+<span class="nd">@Component</span>
+<span class="nd">@Order</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">  </span><span class="c1">// 数字越小优先级越高</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">AuthFilter</span><span class="w"> </span><span class="kd">implements</span><span class="w"> </span><span class="n">GlobalFilter</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="cm">/** 不需要 token 的白名单路径 */</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">WHITE_LIST</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">List</span><span class="p">.</span><span class="na">of</span><span class="p">(</span>
+<span class="w">            </span><span class="s">&quot;/api/user/login&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;/api/user/register&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="s">&quot;/api/products&quot;</span>
+<span class="w">    </span><span class="p">);</span>
+
+<span class="w">    </span><span class="nd">@Override</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Mono</span><span class="o">&lt;</span><span class="n">Void</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span><span class="n">ServerWebExchange</span><span class="w"> </span><span class="n">exchange</span><span class="p">,</span><span class="w"> </span><span class="n">GatewayFilterChain</span><span class="w"> </span><span class="n">chain</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">exchange</span><span class="p">.</span><span class="na">getRequest</span><span class="p">().</span><span class="na">getURI</span><span class="p">().</span><span class="na">getPath</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// 白名单路径 → 直接放行</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">isWhiteListed</span><span class="p">(</span><span class="n">path</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">chain</span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">exchange</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// 检查是否携带 Authorization header</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">token</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">exchange</span><span class="p">.</span><span class="na">getRequest</span><span class="p">().</span><span class="na">getHeaders</span><span class="p">().</span><span class="na">getFirst</span><span class="p">(</span><span class="s">&quot;Authorization&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">token</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">token</span><span class="p">.</span><span class="na">isBlank</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="c1">// 没带 token → 401 未授权</span>
+<span class="w">            </span><span class="n">exchange</span><span class="p">.</span><span class="na">getResponse</span><span class="p">().</span><span class="na">setStatusCode</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">UNAUTHORIZED</span><span class="p">);</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">exchange</span><span class="p">.</span><span class="na">getResponse</span><span class="p">().</span><span class="na">setComplete</span><span class="p">();</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// 带了 token → 放行</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">chain</span><span class="p">.</span><span class="na">filter</span><span class="p">(</span><span class="n">exchange</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">isWhiteListed</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">path</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">WHITE_LIST</span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">anyMatch</span><span class="p">(</span><span class="n">path</span><span class="p">::</span><span class="n">startsWith</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>验证鉴权：</strong></p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 1. 白名单接口 → 可以访问</span>
+curl<span class="w"> </span>http://localhost:8080/api/products
+<span class="c1"># ✅ 返回商品列表</span>
+
+<span class="c1"># 2. 未登录调订单接口 → 被拦截</span>
+curl<span class="w"> </span>http://localhost:8080/api/orders
+<span class="c1"># 💀 401 Unauthorized（没有返回数据）</span>
+
+<span class="c1"># 3. 带 token 调订单接口 → 放行</span>
+curl<span class="w"> </span>http://localhost:8080/api/orders<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer fake-jwt-token&quot;</span>
+<span class="c1"># ✅ 正常返回（有数据或正确错误信息）</span>
+</code></pre></div>
+
+<blockquote>
+<p>💾 <strong>存档点 3：</strong> 鉴权过滤器生效，白名单和拦截逻辑正常。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■□ 4/5<br />
+□ 理解统一入口必要性 ✅<br />
+□ 理解网关原理 ✅<br />
+□ 路由配置完成 ✅<br />
+□ AuthFilter 鉴权 ✅<br />
+□ 理解网关高可用</p>
+<hr />
+<h2 id="5-boss-5">🔄 微循环 5：👻 隐藏 Boss · 网关挂了会怎样（5 分钟）</h2>
+<blockquote>
+<p>把 gateway 停了：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Ctrl+C 停掉 gateway</span>
+</code></pre></div>
+
+<blockquote>
+<p>再调接口：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>curl<span class="w"> </span>http://localhost:8080/api/products
+<span class="c1"># 💀 Connection refused</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>所有请求都走网关，网关挂了全部不可用。</strong></p>
+<p>这就是为什么网关必须高可用——通常部署至少 2 个实例，前面加负载均衡器（Nginx）。</p>
+<p>👻 <strong>道理：网关是微服务的大门，门坏了谁都进不去。生产环境网关必须高可用。</strong></p>
+</blockquote>
+<hr />
+<h2 id="5">💾 最终存档（5 分钟）</h2>
+<h3 id="_7">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解痛点</strong>：4 个端口记不住，没有统一鉴权入口</li>
+<li>[x] 🗡️ <strong>Boss 战：网关概念</strong>：路由 + 鉴权 + 聚合</li>
+<li>[x] 🏃 <strong>实战：Gateway 模块</strong>：创建 + 路由配置 + 验证</li>
+<li>[x] 🏃 <strong>AuthFilter</strong>：白名单 + token 校验</li>
+<li>[x] 👻 <strong>隐藏 Boss</strong>：网关挂了全部不可用，需要高可用</li>
+</ul>
+<h3 id="_8">📚 本课知识点总结</h3>
+<p><strong>1. 网关的核心职责</strong><br />
+- <strong>路由转发</strong>：根据路径把请求转发到对应服务<br />
+- <strong>鉴权过滤</strong>：统一校验 token、API Key 等<br />
+- <strong>跨横切面关注点</strong>：日志、限流、请求改写等（不限于鉴权）</p>
+<p><strong>2. Gateway 路由配置</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user-service</span><span class="w">          </span><span class="c1"># 路由 ID</span>
+<span class="w">  </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:8081</span><span class="w"> </span><span class="c1"># 转发目标</span>
+<span class="w">  </span><span class="nt">predicates</span><span class="p">:</span><span class="w">                </span><span class="c1"># 匹配规则</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/user/**</span>
+</code></pre></div>
+
+<p><strong>3. lb:// vs http://</strong><br />
+- <code>http://localhost:8081</code> — 直接转发，不依赖 Nacos<br />
+- <code>lb://user-service</code> — 从 Nacos 发现 + 负载均衡</p>
+<p><strong>4. GlobalFilter</strong><br />
+- 所有请求都会经过全局过滤器<br />
+- <code>@Order(-1)</code> 控制执行顺序<br />
+- 可以检查、修改请求和响应</p>
+<h3 id="_9">📦 装备栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>Spring Cloud Gateway</strong></td>
+<td>基于 WebFlux 的 API 网关</td>
+</tr>
+<tr>
+<td>🌟 <strong>GlobalFilter</strong></td>
+<td>全局过滤器，实现横切面逻辑</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">❓ 常见面试问题</h3>
+<p><strong>Q1：网关的作用是什么？</strong></p>
+<blockquote>
+<p>面试官问："API 网关在微服务里扮演什么角色？"<br />
+你就说："三个核心职责：①<strong>路由转发</strong>——统一入口，按路径分发到不同服务，客户端只需要知道一个地址；②<strong>鉴权</strong>——统一校验 token，避免每个服务重复实现鉴权逻辑；③<strong>横切面关注点</strong>——限流、日志、请求改写等，在网关层统一处理。网关是微服务的'大门'，对内统一了路由，对外屏蔽了细节。"</p>
+</blockquote>
+<p><strong>Q2：Spring Cloud Gateway 和 Zuul 的区别？</strong></p>
+<blockquote>
+<p>面试官问："你们用 Gateway 还是 Zuul？为什么？"<br />
+你就说："Gateway 基于 <strong>WebFlux</strong>（响应式，非阻塞），性能更好，支持 WebSocket。Zuul 1.x 基于 <strong>Servlet</strong>（阻塞），已进入维护状态。<strong>新项目都用 Gateway</strong>，尤其是 Spring Cloud 2020 之后官方推荐的就是 Gateway。"</p>
+</blockquote>
+<p><strong>Q3：Gateway 和 Nginx 怎么配合？</strong></p>
+<blockquote>
+<p>面试官问："有了 Gateway 还要 Nginx 吗？"<br />
+你就说："它们各司其职：Nginx 在最外层做<strong>域名转发、SSL 证书、静态资源服务、流量分发</strong>；Gateway 在 Nginx 后面做<strong>微服务路由和鉴权</strong>。架构链路：客户端 → Nginx（域名/HTTPS）→ Gateway（路由/鉴权）→ 微服务。Nginx 处理南北向流量，Gateway 处理东西向流量。"</p>
+</blockquote>
+<p><strong>Q4：GlobalFilter 和 GatewayFilter 的区别？</strong></p>
+<blockquote>
+<p>面试官问："全局过滤器和路由过滤器有什么区别？"<br />
+你就说："<strong>GlobalFilter</strong> 对所有路由生效，适合全局鉴权、日志等横切面逻辑。<strong>GatewayFilter</strong> 只对指定路由生效，适合特定业务逻辑。如果你要对所有请求做鉴权，用 GlobalFilter；如果只对订单服务做请求改写，用 GatewayFilter 绑定到订单路由上。"</p>
+</blockquote>
+<h3 id="_11">💡 带走一句话</h3>
+<blockquote>
+<p><strong>网关是微服务的门面——对内统一了路由，对外屏蔽了细节。</strong> 客户端只需要知道一个地址。</p>
+</blockquote>
+<h3 id="_12">📝 回家作业（可选）</h3>
+<blockquote>
+<ol>
+<li>在 AuthFilter 的白名单中加入 <code>/api/orders</code>，验证不传 token 也能调订单接口。</li>
+<li>试试增加一个自定义 Header（如 <code>X-Request-Id</code>）给每个经过网关的请求。</li>
+<li>调研一下 Spring Cloud Gateway 的限流功能（RequestRateLimiter）。</li>
+</ol>
+</blockquote>
+<h3 id="_13">🔗 承上启下：本课遗留问题 → 下节课解决</h3>
+<table>
+<thead>
+<tr>
+<th>本课的问题</th>
+<th>下节课解决</th>
+<th>方案预览</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一个请求经过 4 个服务，出问题了不知道在哪一步</td>
+<td><strong>Level 7：Zipkin</strong></td>
+<td>链路追踪，可视化每个请求的完整路径</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一关 Level 7：出了事怎么查 · Zipkin 链路追踪</strong></p>
+<blockquote>
+<p>👨‍🏫 现在一个下单请求要经过 gateway → order-service → user-service → product-service → payment-service。<br />
+如果出错了，你知道是哪一步出错的吗？</p>
+<p>下节课我们用 Zipkin 把每个请求的完整路径可视化——哪里慢、哪里报错，一目了然。</p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

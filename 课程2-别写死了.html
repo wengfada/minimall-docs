@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 2/8 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="active">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-28">🎮 微服务勇者传说 · Level 2/8</h1>
+<blockquote>
+<p>遗忘之谷 · 服务注册</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 45 分钟<br />
+<strong>🎯 通关成就：</strong> 所有服务注册到 Nacos，通过服务名互相调用，不再写任何 IP 地址</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>告别硬编码 IP，引入 Nacos 注册中心</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3（卡住了扣 1，存档点恢复）</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>Nacos Client</strong>（服务注册与发现）</td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>服务发现</strong>、<strong>服务注册</strong></td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>硬编码魔王</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code>微循环 1 [5min]   ──→  微循环 2 [5min]   ──→  微循环 3 [15min]
+  ⚔️ 小怪战            🗡️ Boss 战            🏃 实战
+  回顾硬编码问题         Nacos 登场             服务注册到 Nacos
+       │                      │                       │
+       ▼                      ▼                       ▼
+  ✅ 意识到问题           ✅ 理解注册中心           ✅ 服务上线 Nacos
+                                         继续 ⬆
+微循环 5 [5min]    ──→  微循环 4 [10min]
+  👻 隐藏Boss             🏃 实战
+  Nacos 挂了会怎样        服务发现 + 网关改造
+       │                      │
+       ▼                      ▼
+  ✅ 理解注册中心           ✅ 全部通过服务名调用
+      的重要性
+
+💾 最终存档 [5min] ←── 总结 + 面试题 + 作业
+</code></pre></div>
+
+<h2 id="_3">🎒 本关涉及文件</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>文件</th>
+<th>动作</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>docker-compose.yml</code></td>
+<td><strong>新增</strong></td>
+<td>Nacos + Zipkin 容器配置</td>
+</tr>
+<tr>
+<td>2</td>
+<td>所有 <code>pom.xml</code></td>
+<td><strong>修改</strong>：加 Nacos 依赖</td>
+<td>引入 Nacos 客户端</td>
+</tr>
+<tr>
+<td>3</td>
+<td>所有 <code>application-nacos.yml</code></td>
+<td><strong>新增</strong></td>
+<td>Nacos 注册配置</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>order-service/.../UserClient.java</code></td>
+<td><strong>修改</strong>：删掉 url</td>
+<td>改用 Nacos 服务发现</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>order-service/.../ProductClient.java</code></td>
+<td><strong>修改</strong>：删掉 url</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>order-service/.../PaymentClient.java</code></td>
+<td><strong>修改</strong>：删掉 url</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>gateway/.../application.yml</code></td>
+<td><strong>修改</strong></td>
+<td><code>http://localhost</code> → <code>lb://</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-5">🔄 微循环 1：小怪战 · 回顾硬编码问题（5 分钟）</h2>
+<h3 id="1">🎤 脱口秀开场（1 分钟）</h3>
+<blockquote>
+<p>👨‍🏫 上节课你把单体拆成了两个服务，用 RestTemplate 让它们通了话。</p>
+<p>但你有没有觉得哪里不对劲？</p>
+<p><code>java
+restTemplate.getForObject("http://localhost:8082/api/products/..." , ...)</code></p>
+<p>这跟你在代码里写死数据库密码有什么区别？</p>
+<p><strong>你把"耦合"从代码层面，搬到了 URL 层面。</strong> 新瓶装旧酒。</p>
+</blockquote>
+<h3 id="4">场景引入（4 分钟）</h3>
+<blockquote>
+<p><strong>场景：</strong> product-service 上线了，部署在 10.0.0.1 这台机器上。代码写死了 <code>localhost:8082</code>。</p>
+<p>🤔 <em>部署到服务器上，localhost 就变成了服务器自己……那不就对了吗？</em></p>
+<p>好问题。如果所有服务都部署在同一台机器上，确实能用。但现实是：</p>
+<ol>
+<li>product-service 流量太大，要单独部署到 10.0.0.2 这台机器</li>
+<li>product-service 出了故障，重启后 IP 变了（DHCP 分配）</li>
+<li>你开了 3 个 product-service 实例做负载均衡，每个 IP 都不一样</li>
+</ol>
+<p>🤔 <em>那每次 IP 变了，我都要改代码重新部署？</em></p>
+<p>对。或者你在每个服务里配一个"IP 地址配置文件"，但改配置也要重启。</p>
+<p><strong>🎯 问题本质：硬编码 IP 地址 = 新版本的"写死"。</strong></p>
+<p>你能把一个 URL 写死，就能写死一百个 URL。到时候改都改不完。</p>
+<p>💾 <strong>存档点 1：</strong> 理解了硬编码 IP 是分布式系统必须解决的问题。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解硬编码痛点 ✅<br />
+□ Nacos 工作原理<br />
+□ 服务注册到 Nacos<br />
+□ 服务发现 + 网关改造<br />
+□ 最终验证 + 总结</p>
+<hr />
+<h2 id="2-boss-nacos-5">🔄 微循环 2：🗡️ Boss 战 · Nacos 登场（5 分钟）</h2>
+<h3 id="_4">推理方案</h3>
+<blockquote>
+<p>👨‍🏫 解决方案很直觉：<strong>不写 IP，给每个服务起个名字。</strong></p>
+<p>🤔 <em>什么意思？</em></p>
+<p>想象一个场景：你想找张医生看病，你不是跑到医院门口喊"张医生你在哪个房间？"</p>
+<p>你是去<strong>挂号处</strong>说"我要挂张医生的号"，挂号处告诉你"3楼302室"。</p>
+<p>这个<strong>挂号处</strong>就是 <strong>注册中心</strong>。</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>传统方式（写死 IP）：        注册中心方式（服务名）：
+
+user-service ──→ 调 product     user-service ──→ &quot;我要调 product-service&quot;
+                localhost:8082                        │
+                                                      ▼
+                                               Nacos（挂号处）
+                                               &quot;product-service 在 192.168.1.2:8082&quot;
+                                                      │
+                                                      ▼
+                                               user-service ──→ 192.168.1.2:8082
+</code></pre></div>
+
+<blockquote>
+<p><strong>流程就三步：</strong></p>
+<ol>
+<li>每个服务启动时，告诉 Nacos"我叫 user-service，我在 192.168.1.1:8081"</li>
+<li>调用方问 Nacos"product-service 在哪？"，Nacos 告诉它</li>
+<li>调用方拿到地址，发请求</li>
+</ol>
+<p>🤔 <em>那 product-service 有 3 个副本呢？</em></p>
+<p>Nacos 会把 3 个地址都告诉你，然后轮询调用——这就叫<strong>负载均衡</strong>。</p>
+<p>🗡️ <strong>Boss 硬编码魔王，击破！</strong> ✅ 结论：用 Nacos 注册中心，通过服务名发现地址。</p>
+</blockquote>
+<h3 id="nacos">Nacos 是什么？</h3>
+<blockquote>
+<p><strong>Nacos</strong> = <strong>Na</strong>ming and <strong>Co</strong>nfiguration <strong>S</strong>ervice。</p>
+<p>阿里巴巴开源的一个组件，在国内几乎是微服务标配。</p>
+<p>它干两件事（对应课程的两节课）：<br />
+- <strong>注册中心</strong>（本课）—— 服务注册 + 服务发现<br />
+- <strong>配置中心</strong>（第 5 课）—— 配置统一管理 + 动态刷新</p>
+</blockquote>
+<hr />
+<h2 id="3-15">🔄 微循环 3：🏃 实战 · 服务注册（15 分钟）</h2>
+<h3 id="step-1-nacosdocker-compose">Step 1：启动 Nacos（docker-compose）</h3>
+<blockquote>
+<p>项目根目录下创建 <code>docker-compose.yml</code>：</p>
+</blockquote>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code>写一个 docker-compose.yml，要求：
+1. 启动 Nacos v2.2.3（standalone 模式，单机版）
+2. 端口映射：8848（主端口）、9848（gRPC 端口）
+3. Nacos 控制台 http://localhost:8848/nacos，账号密码 nacos/nacos
+</code></pre></div>
+
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ Docker Desktop 没启动 → 先执行 <code>docker compose ps</code>，如果报错说明 Docker 没启动<br />
+❌ Nacos 端口 8848 被占用 → <code>lsof -i :8848</code> 查看谁在占，冲突就改端口映射<br />
+❌ 镜像版本写错 → 必须用 <code>nacos/nacos-server:v2.2.3</code>，新版可能有兼容问题<br />
+❌ 忘了配 <code>MODE=standalone</code> → 不加 standalone 会启动集群模式，单机跑不起来<br />
+❌ 浏览器打不开 Nacos 控制台 → 确认容器启动成功：<code>docker compose ps</code> 看状态是否是 Up</p>
+<p><strong>📄 docker-compose.yml：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3.8&#39;</span>
+
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">nacos</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos/nacos-server:v2.2.3</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-nacos</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8848:8848&quot;</span><span class="w">   </span><span class="c1"># Nacos 主端口（HTTP）</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;9848:9848&quot;</span><span class="w">   </span><span class="c1"># Nacos gRPC 端口（客户端用）</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MODE=standalone</span><span class="w">            </span><span class="c1"># 单机模式，不用数据库</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PREFER_HOST_MODE=hostname</span><span class="w">  </span><span class="c1"># 用主机名通信</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+</code></pre></div>
+
+<blockquote>
+<p>启动 Nacos：<br />
+<code>bash
+docker compose up -d</code></p>
+<p>打开浏览器访问 http://localhost:8848/nacos<br />
+账号：<code>nacos</code> / 密码：<code>nacos</code></p>
+<p>✅ 看到 Nacos 控制台页面。<strong>如果看不到，检查 Docker Desktop 是否已启动。</strong></p>
+</blockquote>
+<h3 id="step-2-nacos">Step 2：给所有服务加 Nacos 依赖</h3>
+<blockquote>
+<p>每个服务的 <code>pom.xml</code> 里要加 Nacos 客户端依赖。</p>
+</blockquote>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">我的 Maven 子模块 user-service 的 pom.xml 里要加 Nacos 服务发现依赖。</span>
+<span class="n">Spring Boot 3.1.7，Spring Cloud Alibaba 2022.0.0.0。</span>
+
+<span class="n">请帮我生成要加在 pom.xml 里的 dependency 片段。</span>
+</code></pre></div>
+
+<p><strong>📄 依赖代码（加在每个服务的 pom.xml 里）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- Nacos 服务发现 --&gt;</span>
+<span class="nt">&lt;dependency&gt;</span>
+<span class="w">    </span><span class="nt">&lt;groupId&gt;</span>com.alibaba.cloud<span class="nt">&lt;/groupId&gt;</span>
+<span class="w">    </span><span class="nt">&lt;artifactId&gt;</span>spring-cloud-starter-alibaba-nacos-discovery<span class="nt">&lt;/artifactId&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div>
+
+<blockquote>
+<blockquote>
+<p>版本号不用写，父工程的 <code>&lt;dependencyManagement&gt;</code> 统一管理了。<br />
+在 <code>&lt;properties&gt;</code> 里能看到：<code>&lt;spring-cloud-alibaba.version&gt;2022.0.0.0&lt;/spring-cloud-alibaba.version&gt;</code></p>
+</blockquote>
+</blockquote>
+<p><strong>修改的文件：</strong> user-service/pom.xml、product-service/pom.xml、order-service/pom.xml、payment-service/pom.xml、gateway/pom.xml</p>
+<h3 id="step-3-nacos">Step 3：添加 Nacos 配置文件</h3>
+<blockquote>
+<p>每个服务建一个 <code>application-nacos.yml</code>（Spring Profile 方式）。</p>
+</blockquote>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code>帮我生成一个 Spring Boot 配置文件 application-nacos.yml：
+- 激活 Nacos 服务发现
+- 注册地址：localhost:8848
+- 这个文件只包含 Nacos 相关配置，不覆盖其他配置
+</code></pre></div>
+
+<p><strong>📄 每个服务都创建 <code>src/main/resources/application-nacos.yml</code>：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Nacos 模式配置：激活此 profile 后服务注册到 Nacos</span>
+<span class="c1"># 使用方式：启动时加 --spring.profiles.active=nacos</span>
+<span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">cloud</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">nacos</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">discovery</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">        </span><span class="nt">server-addr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost:8848</span>
+</code></pre></div>
+
+<blockquote>
+<p>同时，检查每个服务的 <code>application.yml</code>，<strong>确认 Nacos 默认是关闭的</strong>：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">cloud</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">nacos</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">discovery</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">    </span><span class="c1"># ← 默认关闭，不影响 Level 1 的单机模式</span>
+</code></pre></div>
+
+<blockquote>
+<p>这样设计的好处是：<strong>同一个项目，两种模式</strong>。<br />
+- 不加参数启动 → Level 1 模式（不依赖 Nacos，纯本地运行）<br />
+- 加 <code>--spring.profiles.active=nacos</code> 启动 → Level 2 模式（注册到 Nacos）</p>
+</blockquote>
+<h3 id="step-4-nacos">Step 4：启动服务并注册到 Nacos</h3>
+<blockquote>
+<p>先停掉之前启动的所有服务（如果还在运行的话）。</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 先确保 Nacos 在运行</span>
+docker<span class="w"> </span>compose<span class="w"> </span>ps
+
+<span class="c1"># 以 nacos profile 启动 user-service</span>
+<span class="nb">cd</span><span class="w"> </span>user-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+</code></pre></div>
+
+<blockquote>
+<p>新开终端窗口，启动其他服务：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>product-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+<span class="nb">cd</span><span class="w"> </span>order-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+<span class="nb">cd</span><span class="w"> </span>payment-service<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mvn<span class="w"> </span>spring-boot:run<span class="w"> </span>-Dspring-boot.run.profiles<span class="o">=</span>nacos
+</code></pre></div>
+
+<blockquote>
+<p>回到 Nacos 控制台（http://localhost:8848/nacos），点左侧"服务管理→服务列表"。</p>
+<p>✅ 看到 4 个服务（user-service、product-service、order-service、payment-service）都在列表里。</p>
+<p>每个服务旁边显示"健康实例数：1"。</p>
+</blockquote>
+<p><strong>此时你完成了：</strong> 所有微服务成功注册到 Nacos。</p>
+<blockquote>
+<p>💾 <strong>存档点 2：</strong> 4 个服务全部注册到 Nacos。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■□□ 3/5<br />
+□ 理解硬编码痛点 ✅<br />
+□ Nacos 工作原理 ✅<br />
+□ 服务注册到 Nacos ✅<br />
+□ 服务发现 + 网关改造<br />
+□ 最终验证 + 总结</p>
+<hr />
+<h2 id="4-10">🔄 微循环 4：🏃 实战 · 服务发现（10 分钟）</h2>
+<h3 id="_5">问题</h3>
+<blockquote>
+<p>👨‍🏫 服务已经注册到 Nacos 了。好，现在怎么用？</p>
+<p>之前 order-service 调 user-service 是这么写的：</p>
+<p><code>java
+@FeignClient(name = "user-service", url = "http://localhost:8081")</code></p>
+<p>还是写死了 IP 啊！Nacos 已经知道 user-service 在 localhost:8081 了，<br />
+我们能不能直接说"我要调 user-service"，让 Nacos 告诉我们地址？</p>
+<p>可以——把 <code>url</code> 去掉就行。</p>
+</blockquote>
+<h3 id="feign">改造 Feign 客户端</h3>
+<blockquote>
+<p>order-service 里有 3 个 Feign 客户端，每个都带了 <code>url</code> 参数。把它们去掉。</p>
+</blockquote>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ Feign 客户端忘了删 <code>url</code> 参数 → 即使有 Nacos，Feign 还是会用写死的地址。必须把 <code>url = "http://..."</code> 整个删掉<br />
+❌ 删了 <code>url</code> 但没启动 Nacos → Feign 找不到服务地址，启动报错。先确认 Nacos 在运行<br />
+❌ 服务名写错了 → <code>@FeignClient(name = "user-service")</code> 必须和 Nacos 控制台显示的服务名完全一致（大小写敏感）<br />
+❌ 忘了加 <code>loadbalancer</code> 依赖 → 不加会报 LoadBalancer 找不到的错误</p>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code>我在 order-service 里有 3 个 Feign 客户端：
+UserClient、ProductClient、PaymentClient
+
+现在 Nacos 已经启动了，所有服务都注册到了 Nacos。
+我要把 Feign 注解中的 url 参数去掉，让 Feign 通过 Nacos 自动发现服务地址。
+
+请帮我写出修改后的代码，name 属性保留（对应服务名）。
+</code></pre></div>
+
+<p><strong>📄 修改前（硬编码 URL）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@FeignClient</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;user-service&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;http://localhost:8081&quot;</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">UserClient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">&quot;/api/user/{id}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">UserDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getUserById</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="p">(</span><span class="s">&quot;id&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>📄 修改后（通过 Nacos 发现）：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// ★ name = &quot;user-service&quot; → Feign 会去 Nacos 查&quot;user-service&quot;在哪</span>
+<span class="c1">// ★ url 去掉后，Feign 自动使用 LoadBalancer 做负载均衡</span>
+<span class="nd">@FeignClient</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;user-service&quot;</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">UserClient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">&quot;/api/user/{id}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">UserDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getUserById</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="p">(</span><span class="s">&quot;id&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p>就改一处——<strong>删掉 <code>url</code> 参数</strong>。方法签名和路径完全不变。</p>
+</blockquote>
+<p><strong>同样修改另外两个 Feign 客户端：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nd">@FeignClient</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;product-service&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// ← 只改了这里，去掉 url</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">ProductClient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">&quot;/api/products/{id}&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">ProductDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">getProductById</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="p">(</span><span class="s">&quot;id&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+
+<span class="w">    </span><span class="nd">@PutMapping</span><span class="p">(</span><span class="s">&quot;/api/products/{id}/deduct&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">deductStock</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="p">(</span><span class="s">&quot;id&quot;</span><span class="p">)</span><span class="w"> </span><span class="n">Long</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Integer</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="nd">@FeignClient</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;payment-service&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// ← 去掉 url</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">interface</span> <span class="nc">PaymentClient</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">&quot;/api/payments&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="n">Result</span><span class="o">&lt;</span><span class="n">PaymentDTO</span><span class="o">&gt;</span><span class="w"> </span><span class="nf">createPayment</span><span class="p">(</span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">Object</span><span class="o">&gt;</span><span class="w"> </span><span class="n">body</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>验证：</strong> 重启 order-service（以 nacos profile），调用下单接口：</p>
+<p><code>bash
+curl -X POST http://localhost:8083/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"userId":1, "productId":1, "quantity":1}'</code></p>
+<p>✅ 订单创建成功。order-service 通过 Nacos 找到 user-service 和 product-service，<br />
+不用写任何 IP 地址。</p>
+</blockquote>
+<h3 id="_6">网关也改用服务名</h3>
+<blockquote>
+<p>gateway 的路由配置里也是硬编码的 URL：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 修改前：写死端口</span>
+<span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://localhost:8081</span>
+
+<span class="c1"># 修改后：通过 Nacos 服务名发现，lb = load balance（负载均衡）</span>
+<span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb://user-service</span>
+</code></pre></div>
+
+<p><strong>📄 修改 <code>gateway/src/main/resources/application.yml</code>：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nt">spring</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">cloud</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">gateway</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">routes</span><span class="p">:</span>
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb://user-service</span><span class="w">         </span><span class="c1"># ← 从 http://localhost:8081 改成 lb://user-service</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/user/**</span>
+
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">product-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb://product-service</span><span class="w">       </span><span class="c1"># ← lb:// 开头表示从 Nacos 获取地址</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/products/**</span>
+
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb://order-service</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/orders/**</span>
+
+<span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">payment-service</span>
+<span class="w">          </span><span class="nt">uri</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lb://payment-service</span>
+<span class="w">          </span><span class="nt">predicates</span><span class="p">:</span>
+<span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Path=/api/payments/**</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>lb://</code> 是 Spring Cloud 的约定：<code>lb</code> = Load Balancer（负载均衡）。</p>
+<p>意思是"去 Nacos 找到这个服务名对应的地址，然后做负载均衡"。</p>
+<p>重启 gateway（以 nacos profile）：</p>
+<p><code>bash
+cd gateway &amp;&amp; mvn spring-boot:run -Dspring-boot.run.profiles=nacos</code></p>
+<p>测试网关路由：</p>
+<p><code>bash
+curl http://localhost:8080/api/products</code></p>
+<p>✅ 通过网关也能访问了。现在所有请求都走网关 → Nacos 发现 → 目标服务。</p>
+<p>💾 <strong>存档点 3：</strong> 全部通过服务名调用，再也没有硬编码 URL。✅</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■□ 4/5<br />
+□ 理解硬编码痛点 ✅<br />
+□ Nacos 工作原理 ✅<br />
+□ 服务注册到 Nacos ✅<br />
+□ 服务发现 + 网关改造 ✅<br />
+□ 最终验证 + 总结</p>
+<hr />
+<h2 id="5-boss-nacos-5">🔄 微循环 5：👻 隐藏 Boss · Nacos 挂了会怎样（5 分钟）</h2>
+<blockquote>
+<p>👨‍🏫 来，搞点破坏。</p>
+<p>把 Nacos 停了，看看会发生什么：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>nacos
+</code></pre></div>
+
+<blockquote>
+<p>再用 curl 调一下接口：</p>
+<p><code>bash
+curl http://localhost:8080/api/products</code></p>
+<p>🤔 <em>结果怎么样？</em></p>
+<p><strong>答案：服务依然正常运行。</strong> 为什么？</p>
+<p>因为服务启动时从 Nacos 拿到了地址列表，<strong>缓存在本地</strong>了。<br />
+Nacos 挂了不影响已经建立的连接，但<strong>新启动的服务没法注册</strong>，<strong>新的服务实例也发现不了</strong>。</p>
+<p>重新启动 Nacos：</p>
+<p><code>bash
+docker compose start nacos</code></p>
+<p>👻 <strong>隐藏 Boss 揭示的道理：</strong> 注册中心是"基础设施"，它挂了不会立刻杀死你的服务，<br />
+但你不能长时间没有它。所以生产环境 Nacos 都是<strong>集群部署</strong>（至少 3 台）。</p>
+<p>💾 <strong>存档点 4：</strong> 理解了注册中心的高可用意义。✅</p>
+</blockquote>
+<hr />
+<h2 id="5">💾 最终存档（5 分钟）</h2>
+<h3 id="_7">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解硬编码问题</strong>：URL 写死 = 新版本的"写死"</li>
+<li>[x] 🗡️ <strong>Boss 战：Nacos 登场</strong>：理解了注册中心的工作机制</li>
+<li>[x] 🏃 <strong>实战：服务注册</strong>：4 个服务全部注册到 Nacos</li>
+<li>[x] 🏃 <strong>实战：服务发现</strong>：Feign 通过服务名调用，网关通过 lb:// 路由</li>
+<li>[x] 👻 <strong>隐藏 Boss</strong>：Nacos 挂了服务还能运行（本地缓存）</li>
+</ul>
+<h3 id="_8">📚 本课知识点总结</h3>
+<p><strong>1. 什么是注册中心？</strong><br />
+- 服务启动时告诉注册中心"我在这里"→ 服务注册<br />
+- 调用方问注册中心"XX 服务在哪"→ 服务发现<br />
+- 注册中心会定期检查服务是否还活着 → 心跳检测</p>
+<p><strong>2. Nacos 做了什么？</strong></p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>服务注册</td>
+<td>服务启动时把自己 IP+端口告诉 Nacos</td>
+</tr>
+<tr>
+<td>服务发现</td>
+<td>调用方通过服务名获取地址列表</td>
+</tr>
+<tr>
+<td>健康检查</td>
+<td>每 5 秒检测一次，30 秒没响应就标记为不健康</td>
+</tr>
+<tr>
+<td>负载均衡</td>
+<td>一个服务有多个实例时，轮询分发请求</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3. Spring Profile 的作用</strong><br />
+- <code>application.yml</code> — 默认配置（Nacos 关闭），Level 1 单机模式<br />
+- <code>application-nacos.yml</code> — Nacos 配置（开启），Level 2 注册模式<br />
+- 通过 <code>--spring.profiles.active=nacos</code> 切换</p>
+<p><strong>4. lb:// 是什么？</strong><br />
+- <code>lb</code> = Load Balancer（负载均衡）<br />
+- <code>lb://user-service</code> = "从 Nacos 找到 user-service 的所有实例，轮询调用"<br />
+- 这是 Spring Cloud 的标准写法</p>
+<h3 id="_9">📦 装备栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>Nacos Client</strong></td>
+<td>服务注册 + 服务发现 + 健康检查</td>
+</tr>
+<tr>
+<td>🌟 <strong>Spring Cloud LoadBalancer</strong></td>
+<td>客户端负载均衡（替代了已停用的 Netflix Ribbon）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">⭐ 技能栏更新</h3>
+<table>
+<thead>
+<tr>
+<th>技能</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌟 <strong>服务注册</strong></td>
+<td>服务启动时把自己注册到 Nacos</td>
+</tr>
+<tr>
+<td>🌟 <strong>服务发现</strong></td>
+<td>通过 Nacos 获取其他服务的地址，不再硬编码</td>
+</tr>
+<tr>
+<td>🌟 <strong>Spring Profile 切换</strong></td>
+<td>同一套代码支持不同运行模式</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_11">❓ 常见面试问题</h3>
+<p><strong>Q1：注册中心解决了什么问题？</strong></p>
+<blockquote>
+<p>面试官问："为什么微服务需要注册中心？"<br />
+你就说："<strong>服务发现。</strong> 微服务拆开后，每个服务的 IP 和端口是动态的（扩缩容、故障转移都会变）。注册中心让服务之间通过'服务名'而不是'IP 地址'来调用，解除了地址的硬编码耦合。核心流程就三步：服务启动时注册、调用方查询、Nacos 返回地址列表。"</p>
+</blockquote>
+<p><strong>Q2：Nacos 和其他注册中心（Eureka、Consul、ZooKeeper）有什么区别？</strong></p>
+<blockquote>
+<p>面试官问："你们为什么选 Nacos 而不是 Eureka 或 ZooKeeper？"<br />
+你就说："Nacos 支持 <strong>CAP 混合模型</strong>（默认 AP，可切换 CP）。对比：Eureka 是 AP（可用性优先，最终一致），ZooKeeper 是 CP（一致性优先，可用性降低）。国内企业用 Nacos 多，因为它<strong>一个组件 = 注册中心 + 配置中心</strong>，省了一套基础设施。如果只用注册中心，Eureka 更轻量；如果需要配置管理，Nacos 更合适。"</p>
+</blockquote>
+<p><strong>Q3：服务注册到 Nacos 后，调用方怎么知道调用哪个实例？</strong></p>
+<blockquote>
+<p>面试官问："一个服务有多个实例，Nacos 怎么分配请求？"<br />
+你就说："Nacos 返回<strong>健康的实例列表</strong>给调用方，调用方用客户端负载均衡（Spring Cloud LoadBalancer）选择其中一个，默认是<strong>轮询</strong>策略（Round Robin）。这区别于 Nginx 的服务端负载均衡——Nacos 是客户端自己选实例，Nginx 是代理帮你转发。"</p>
+</blockquote>
+<p><strong>Q4：Nacos 挂了服务还能调用吗？</strong></p>
+<blockquote>
+<p>面试官问："Nacos 宕机会导致整个系统不可用吗？"<br />
+你就说："<strong>不会立刻挂。</strong> 服务启动时会把获取到的实例列表<strong>缓存到本地内存</strong>。Nacos 挂了不影响已获取到的路由信息，已运行的服务可以继续互相调用。但新上线的服务无法注册、新实例无法被发现、已下线实例不会被摘除。生产环境必须<strong>集群部署</strong>（至少 3 台），Nacos 本身也要高可用。"</p>
+</blockquote>
+<p><strong>Q5：什么是 Spring Profile？为什么要用？</strong></p>
+<blockquote>
+<p>面试官问："你们怎么管理不同环境的配置？"<br />
+你就说："Profile 是 Spring 的'运行环境切换'机制。同一份代码通过不同 Profile 适配不同环境：<code>nacos</code> 模式用注册中心，<code>default</code> 模式不依赖任何基础设施，本地就能跑。这样开发人员在本地不用搭 Nacos 也能启动服务，联调测试时加个参数就切换到完整模式。<strong>一套代码，多种跑法。</strong>"</p>
+</blockquote>
+<h3 id="_12">💡 带走一句话</h3>
+<blockquote>
+<p>有了 Nacos，你不再关心服务在哪台机器上——你只需要知道它的名字。<strong>从"记 IP"变成"记名字"，这就是服务发现的本质。</strong></p>
+</blockquote>
+<h3 id="_13">📝 回家作业（可选）</h3>
+<blockquote>
+<ol>
+<li>到 Nacos 控制台手动把 product-service 的实例数"下线"，观察 order-service 调用会怎样？</li>
+<li>启动 2 个 product-service 实例（端口不同），看 Nacos 控制台显示几个实例？</li>
+<li>如果不用 Feign，用 RestTemplate 怎么配合 Nacos 做服务发现？（提示：RestTemplate + @LoadBalanced）</li>
+</ol>
+</blockquote>
+<h3 id="_14">🔗 承上启下：本课遗留问题 → 下节课解决</h3>
+<table>
+<thead>
+<tr>
+<th>本课的问题</th>
+<th>下节课解决</th>
+<th>方案预览</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每次远程调用还要写 <code>restTemplate.getForObject()</code> 或维护 Feign 接口</td>
+<td><strong>Level 3：OpenFeign</strong></td>
+<td>更优雅的声明式调用，但本课你已经用上了 Feign！</td>
+</tr>
+<tr>
+<td>服务间调用越来越多，每个都要写 Feign 接口，有点烦</td>
+<td><strong>Level 3 更深入</strong></td>
+<td>Feign 的高级用法 + 统一异常处理</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下一关 Level 3：像调本地方法一样调远程 · OpenFeign</strong></p>
+<blockquote>
+<p>👨‍🏫 本课你已经用了 Feign，但它真正的威力还没完全发挥。</p>
+<p>下节课我们把 Feign 用透：统一降级处理、请求拦截器、日志打印。</p>
+<p>通关条件：order-service 优雅地调用了所有其他服务。</p>
+<p>下课！</p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

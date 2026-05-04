@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 微服务勇者传说 · Level 8/8（最终关） - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="active">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="level-88">🎮 微服务勇者传说 · Level 8/8（最终关）</h1>
+<blockquote>
+<p>终焉之塔 · Docker Compose</p>
+</blockquote>
+<p><strong>⏱ 时长：</strong> 45 分钟<br />
+<strong>🎯 通关成就：</strong> 把所有服务 Docker 化，一条命令启动整个系统</p>
+<hr />
+<h2 id="_1">📋 关卡情报</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 本关目标</td>
+<td>创建 Dockerfile + docker-compose.yml，一键启动全家桶</td>
+</tr>
+<tr>
+<td>❤️ 生命值</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>📦 新装备</td>
+<td><strong>Docker</strong>、<strong>Docker Compose</strong></td>
+</tr>
+<tr>
+<td>⭐ 新技能</td>
+<td><strong>容器化</strong>、<strong>Dockerfile 编写</strong>、<strong>服务编排</strong></td>
+</tr>
+<tr>
+<td>🗡️ Boss</td>
+<td>启动地狱</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">🗺️ 关卡地图</h2>
+<div class="codehilite"><pre><span></span><code>微循环 1 [5min]    ──→   微循环 2 [10min]   ──→   微循环 3 [15min]
+  ⚔️ 小怪战              🗡️ Boss 战              🏃 实战
+  7 个终端窗口的噩梦        Docker 化思路             编写 Dockerfile
+       │                        │                       │
+       ▼                        ▼                       ▼
+  ✅ 理解容器化           ✅ 理解 Docker            ✅ 5 个 Dockerfile
+      必要性              Compose 编排              完成
+                                          继续 ⬆
+微循环 5 [10min]   ──→   微循环 4 [10min]
+  👻 隐藏Boss             🏃 实战
+  Docker 网络问题          docker-compose.yml
+       │                        │
+       ▼                        ▼
+  ✅ 理解容器间通信          ✅ 一键启动成功
+      用服务名                    
+💾 最终存档 [5min] ←── 全课程通关！🎉
+</code></pre></div>
+
+<hr />
+<h2 id="1-7-5">🔄 微循环 1：小怪战 · 7 个终端窗口的噩梦（5 分钟）</h2>
+<h3 id="_3">🎤 开场</h3>
+<blockquote>
+<p>👨‍🏫 你现在要启动这个项目，需要几步？</p>
+<p><code>终端 1: docker compose up -d          (Nacos + Zipkin)
+终端 2: cd user-service &amp;&amp; mvn spring-boot:run
+终端 3: cd product-service &amp;&amp; mvn spring-boot:run
+终端 4: cd order-service &amp;&amp; mvn spring-boot:run
+终端 5: cd payment-service &amp;&amp; mvn spring-boot:run
+终端 6: cd gateway &amp;&amp; mvn spring-boot:run</code></p>
+<p>6 个终端窗口。每次启动都要重复一遍。</p>
+<p>🤔 <em>万一哪个窗口被关了呢？</em></p>
+<p>你懂的。重新来一遍。</p>
+<p>而且不只是启动——每个窗口还有自己的日志输出，你切来切去找信息。</p>
+<p>这还不算部署到服务器上——你要手动安装 JDK 17、Maven、Git……<br />
+每台服务器都要配一遍环境。</p>
+<p><strong>🎯 问题本质：服务多了，手动启动和部署的复杂度呈指数级增长。</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■□□□□ 1/5<br />
+□ 理解容器化必要性 ✅<br />
+□ 理解 Docker 和 Compose<br />
+□ 5 个 Dockerfile 完成<br />
+□ docker-compose.yml 完成<br />
+□ 一键启动验证</p>
+<hr />
+<h2 id="2-boss-docker-5">🔄 微循环 2：🗡️ Boss 战 · Docker 化思路（5 分钟）</h2>
+<h3 id="docker">什么是 Docker？</h3>
+<blockquote>
+<p><strong>Docker = 把你的应用 + 环境一起打包成一个"箱子"，在哪都能直接运行。</strong></p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>传统部署：                         Docker 部署：
+
+服务器上要装 JDK 17、Maven、....       服务器上只需要装 Docker
+然后把 jar 传上去跑                    把镜像传上去跑
+
+每个服务器的环境可能不一样              环境打包在镜像里，绝对一致
+&quot;在我电脑上能跑啊&quot;                      &quot;在任何电脑上都能跑&quot;
+</code></pre></div>
+
+<h3 id="docker-compose">什么是 Docker Compose？</h3>
+<blockquote>
+<p><strong>Docker 打包单个服务，Docker Compose 编排多个服务。</strong></p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code>Docker = 每个服务一个箱子
+Docker Compose = 一条命令把 6 个箱子一起打开
+</code></pre></div>
+
+<h3 id="_4">本关的计划</h3>
+<div class="codehilite"><pre><span></span><code><span class="mf">1.</span><span class="w"> </span><span class="n">每个微服务写一个</span><span class="w"> </span><span class="n">Dockerfile</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">告诉</span><span class="w"> </span><span class="n">Docker</span><span class="w"> </span><span class="n">怎么打包</span>
+<span class="mf">2.</span><span class="w"> </span><span class="n">在</span><span class="w"> </span><span class="n">docker</span><span class="o">-</span><span class="n">compose</span><span class="mf">.</span><span class="n">yml</span><span class="w"> </span><span class="n">中定义所有服务</span>
+<span class="mf">3.</span><span class="w"> </span><span class="n">docker</span><span class="w"> </span><span class="n">compose</span><span class="w"> </span><span class="n">up</span><span class="w"> </span><span class="o">-</span><span class="n">d</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">一键启动全部</span>
+</code></pre></div>
+
+<blockquote>
+<p>🗡️ <strong>Boss 启动地狱，击破！</strong> ✅ 结论：Docker Compose = 一键启动全家桶。</p>
+</blockquote>
+<hr />
+<h2 id="3-dockerfile15">🔄 微循环 3：🏃 实战 · 编写 Dockerfile（15 分钟）</h2>
+<h3 id="step-1">Step 1：打包所有服务</h3>
+<blockquote>
+<p>先把所有服务打成可执行 JAR：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/Users/wengfada/claude-project/minimall
+
+<span class="c1"># 编译并打包（跳过测试，因为需要 Nacos 等环境）</span>
+mvn<span class="w"> </span>clean<span class="w"> </span>package<span class="w"> </span>-DskipTests
+</code></pre></div>
+
+<blockquote>
+<p>✅ 每个服务的 <code>target/</code> 目录下应该有一个 <code>.jar</code> 文件。</p>
+</blockquote>
+<h3 id="step-2-dockerfile">Step 2：创建 Dockerfile</h3>
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ JAR 路径不对 → <code>COPY target/user-service.jar app.jar</code> 的前提是已经 <code>mvn package</code> 打好了 JAR。如果路径写错，构建镜像时报 <code>file not found</code><br />
+❌ 基础镜像版本用 latest → <code>openjdk:17-jdk-alpine</code> 指定具体版本，不要用 <code>latest</code>，不同时间构建结果不一致<br />
+❌ 忘了先 <code>mvn package</code> → Dockerfile 只负责把已有的 JAR 包打进镜像，不会帮你编译。每次改代码都要重新 <code>mvn package</code> 再 <code>docker compose build</code><br />
+❌ 端口和实际应用端口不匹配 → <code>EXPOSE 8081</code> 只是声明，实际端口由 <code>application.yml</code> 决定。确保 Dockerfile 的 EXPOSE 和应用的 server.port 一致<br />
+❌ Spring Boot 3.1 需要 JDK 17 → 如果用了 <code>openjdk:17-jdk-alpine</code> 但本地装了 JDK 8 编译，可能不兼容。确保编译和运行的 JDK 版本一致</p>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code>为我的微服务项目写 Dockerfile，要求：
+1. 基于 openjdk:17-jdk-alpine（轻量级 JDK 17 镜像）
+2. 把 target/ 目录下的可执行 jar 复制到镜像中
+3. 暴露服务端口
+4. 启动命令：java -jar app.jar
+
+独立写 5 个 Dockerfile 太重复了，有没有办法统一？
+
+服务列表：
+- user-service:8081
+- product-service:8082
+- order-service:8083
+- payment-service:8084
+- gateway:8080
+</code></pre></div>
+
+<p><strong>📄 Dockerfile（每个服务一份，内容一样，改端口即可）：</strong></p>
+<p>以 user-service 为例，<code>user-service/Dockerfile</code>：</p>
+<div class="codehilite"><pre><span></span><code><span class="c"># 基础镜像：轻量级 JDK 17（只有 50MB 左右）</span>
+<span class="k">FROM</span><span class="w"> </span><span class="s">openjdk:17-jdk-alpine</span>
+
+<span class="c"># 把打包好的 jar 复制到镜像中</span>
+<span class="k">COPY</span><span class="w"> </span>target/user-service.jar<span class="w"> </span>app.jar
+
+<span class="c"># 暴露服务端口</span>
+<span class="k">EXPOSE</span><span class="w"> </span><span class="s">8081</span>
+
+<span class="c"># 启动命令</span>
+<span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;java&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-jar&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;app.jar&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;--spring.profiles.active=nacos&quot;</span><span class="p">]</span>
+</code></pre></div>
+
+<blockquote>
+<p>其他服务的 Dockerfile 基本相同，只需要改：<br />
+- <code>COPY</code> 中的 jar 文件名<br />
+- <code>EXPOSE</code> 的端口<br />
+- <code>--spring.profiles.active</code> 参数（可以统一在 docker-compose 中配置）</p>
+</blockquote>
+<h3 id="step-3">Step 3：简化版——统一构建</h3>
+<blockquote>
+<p>实际上，可以在 docker-compose.yml 中统一构建，不用写 5 个 Dockerfile。<br />
+但为了教学理解，我们先写一个 Dockerfile，再在 docker-compose.yml 中复用。</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■□□ 3/5<br />
+□ 理解容器化必要性 ✅<br />
+□ 理解 Docker 和 Compose ✅<br />
+□ 5 个 Dockerfile 完成 ✅<br />
+□ docker-compose.yml 完成<br />
+□ 一键启动验证</p>
+<hr />
+<h2 id="4-docker-composeyml10">🔄 微循环 4：🏃 实战 · docker-compose.yml（10 分钟）</h2>
+<blockquote>
+<p>在之前的 <code>docker-compose.yml</code> 基础上，把 5 个微服务也加进去。</p>
+</blockquote>
+<p><strong>向 AI 发提示词：</strong></p>
+<div class="codehilite"><pre><span></span><code>在已有的 docker-compose.yml（已有 Nacos + Zipkin）中，加入 5 个微服务：
+
+1. user-service:8081
+2. product-service:8082
+3. order-service:8083
+4. payment-service:8084
+5. gateway:8080
+
+要求：
+<span class="k">-</span> 每个服务 build 对应的目录
+<span class="k">-</span> depends_on: nacos（等 Nacos 启动再启动服务）
+<span class="k">-</span> environment: 加 spring.profiles.active=nacos
+<span class="k">-</span> Nacos 地址用容器名（nacos:8848），不是 localhost
+<span class="k">-</span> Zipkin 地址用容器名（zipkin:9411）
+</code></pre></div>
+
+<p>⚠️ <strong>避坑指南：90% 的新手会在这里翻车</strong><br />
+❌ Nacos 地址写成 <code>localhost:8848</code> → Docker 容器内 <code>localhost</code> 指向容器自己，不是宿主机。必须用容器名 <code>nacos:8848</code><br />
+❌ 忘了配 <code>SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR</code> → 光配了 profile 但 Nacos 地址还是 <code>localhost</code>，启动后连接不上 Nacos<br />
+❌ <code>build: ./user-service</code> 路径不对 → 路径是相对于 <code>docker-compose.yml</code> 文件的，确认每个服务的路径正确<br />
+❌ 端口映射冲突 → 本地已经启动了某个微服务，Docker 又映射同一个端口，会报端口被占用。先停掉本地手动启动的服务<br />
+❌ <code>depends_on</code> 只保证容器启动，不保证 Nacos 就绪 → Spring Boot 的 Nacos 客户端会自动重试，但第一次连接可能报错。稍等一会儿就好了<br />
+❌ 忘了 <code>restart: unless-stopped</code> → 不加这个，容器挂了不会自动重启。生产环境必须配</p>
+<p><strong>📄 完整的 docker-compose.yml：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;3.8&#39;</span>
+
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="c1"># ========== 基础设施 ==========</span>
+<span class="w">  </span><span class="nt">nacos</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos/nacos-server:v2.2.3</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-nacos</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8848:8848&quot;</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;9848:9848&quot;</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MODE=standalone</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PREFER_HOST_MODE=hostname</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+
+<span class="w">  </span><span class="nt">zipkin</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openzipkin/zipkin:2.24</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-zipkin</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;9411:9411&quot;</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+
+<span class="w">  </span><span class="c1"># ========== 微服务 ==========</span>
+<span class="w">  </span><span class="nt">user-service</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./user-service</span><span class="w">          </span><span class="c1"># 构建 user-service 目录</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-user</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8081:8081&quot;</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_PROFILES_ACTIVE=nacos</span><span class="w">  </span><span class="c1"># 激活 Nacos profile</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=nacos:8848</span><span class="w">  </span><span class="c1"># Docker 内用容器名</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos</span><span class="w">                       </span><span class="c1"># 等 Nacos 启动后再启动</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+
+<span class="w">  </span><span class="nt">product-service</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./product-service</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-product</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8082:8082&quot;</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_PROFILES_ACTIVE=nacos</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=nacos:8848</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+
+<span class="w">  </span><span class="nt">order-service</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./order-service</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-order</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8083:8083&quot;</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_PROFILES_ACTIVE=nacos</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=nacos:8848</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+
+<span class="w">  </span><span class="nt">payment-service</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./payment-service</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-payment</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8084:8084&quot;</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_PROFILES_ACTIVE=nacos</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=nacos:8848</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+
+<span class="w">  </span><span class="nt">gateway</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./gateway</span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minimall-gateway</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">&quot;8080:8080&quot;</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_PROFILES_ACTIVE=nacos</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=nacos:8848</span>
+<span class="w">    </span><span class="nt">depends_on</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">nacos</span>
+<span class="w">    </span><span class="nt">restart</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unless-stopped</span>
+</code></pre></div>
+
+<blockquote>
+<p>👨‍🏫 <strong>关键变化：</strong></p>
+<p>在 Docker 中，服务之间通过<strong>容器名</strong>通信，不是 <code>localhost</code>。<br />
+所以 Nacos 地址变成了 <code>nacos:8848</code> 而不是 <code>localhost:8848</code>。</p>
+<p>通过环境变量 <code>SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR=nacos:8848</code> 覆盖了配置文件中 <code>localhost:8848</code>。</p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■□ 4/5<br />
+□ 理解容器化必要性 ✅<br />
+□ 理解 Docker 和 Compose ✅<br />
+□ 5 个 Dockerfile 完成 ✅<br />
+□ docker-compose.yml 完成 ✅<br />
+□ 一键启动验证</p>
+<hr />
+<h2 id="5-boss-docker-10">🔄 微循环 5：👻 隐藏 Boss · Docker 网络问题（10 分钟）</h2>
+<blockquote>
+<p>试一下一键启动：</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>minimall
+
+<span class="c1"># 清理旧的容器</span>
+docker<span class="w"> </span>compose<span class="w"> </span>down
+
+<span class="c1"># 构建并启动所有服务</span>
+docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+
+<span class="c1"># 查看启动状态</span>
+docker<span class="w"> </span>compose<span class="w"> </span>ps
+</code></pre></div>
+
+<blockquote>
+<p>🤔 <em>可能遇到的问题：</em></p>
+</blockquote>
+<p><strong>问题 1：Nacos 还没启动完，其他服务就启动了</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># depends_on 只保证容器启动了，不保证 Nacos 内部就绪了</span>
+<span class="c1"># 解决方案：在启动脚本里加健康检查，或者等服务自动重试</span>
+</code></pre></div>
+
+<blockquote>
+<p>解决方案：Spring Boot 的 Nacos 客户端会自动重试，等一会儿就好了。</p>
+</blockquote>
+<p><strong>问题 2：日志太多了</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 只看 gateway 的日志</span>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>gateway
+
+<span class="c1"># 只看最后 50 行</span>
+docker<span class="w"> </span>compose<span class="w"> </span>logs<span class="w"> </span>--tail<span class="o">=</span><span class="m">50</span><span class="w"> </span>order-service
+</code></pre></div>
+
+<p><strong>问题 3：端口冲突</strong></p>
+<blockquote>
+<p>如果本地已经有服务在运行，会报端口被占用：</p>
+<p>```bash</p>
+</blockquote>
+<h1 id="docker-compose_1">停掉本地手动启动的服务，或者改 docker-compose 中的端口映射</h1>
+<h1 id="80818081-180818081-18081-8081">比如把 8081:8081 改成 18081:8081（宿主机 18081 → 容器 8081）</h1>
+<div class="codehilite"><pre><span></span><code><span class="err">###</span><span class="w"> </span><span class="n">验证</span>
+
+<span class="err">```</span><span class="n">bash</span>
+<span class="err">#</span><span class="w"> </span><span class="n">查看所有服务是否都健康</span>
+<span class="n">docker</span><span class="w"> </span><span class="n">compose</span><span class="w"> </span><span class="n">ps</span>
+
+<span class="err">#</span><span class="w"> </span><span class="n">测试接口</span>
+<span class="n">curl</span><span class="w"> </span><span class="nl">http</span><span class="p">:</span><span class="o">//</span><span class="nl">localhost</span><span class="p">:</span><span class="mi">8080</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="n">products</span>
+<span class="n">curl</span><span class="w"> </span><span class="o">-</span><span class="n">X</span><span class="w"> </span><span class="n">POST</span><span class="w"> </span><span class="nl">http</span><span class="p">:</span><span class="o">//</span><span class="nl">localhost</span><span class="p">:</span><span class="mi">8080</span><span class="o">/</span><span class="n">api</span><span class="o">/</span><span class="k">user</span><span class="o">/</span><span class="n">register</span><span class="w"> </span><span class="err">\</span>
+<span class="w">  </span><span class="o">-</span><span class="n">H</span><span class="w"> </span><span class="ss">&quot;Content-Type: application/json&quot;</span><span class="w"> </span><span class="err">\</span>
+<span class="w">  </span><span class="o">-</span><span class="n">d</span><span class="w"> </span><span class="s1">&#39;{&quot;username&quot;:&quot;docker&quot;,&quot;password&quot;:&quot;123&quot;,&quot;email&quot;:&quot;docker@test.com&quot;}&#39;</span>
+
+<span class="err">#</span><span class="w"> </span><span class="n">查看</span><span class="w"> </span><span class="n">Nacos</span><span class="w"> </span><span class="n">控制台</span>
+<span class="k">open</span><span class="w"> </span><span class="nl">http</span><span class="p">:</span><span class="o">//</span><span class="nl">localhost</span><span class="p">:</span><span class="mi">8848</span><span class="o">/</span><span class="n">nacos</span>
+</code></pre></div>
+
+<blockquote>
+<p>✅ <strong>一条命令启动全部，所有服务正常运行！</strong></p>
+</blockquote>
+<p>📊 <strong>本关进度：</strong> ■■■■■ 5/5 ✅ <strong>本关通关！</strong><br />
+□ 理解容器化必要性 ✅<br />
+□ 理解 Docker 和 Compose ✅<br />
+□ 5 个 Dockerfile 完成 ✅<br />
+□ docker-compose.yml 完成 ✅<br />
+□ 一键启动验证 ✅</p>
+<blockquote>
+<p>💾 <strong>存档点：</strong> Level 8 通关！🏆</p>
+</blockquote>
+<hr />
+<h3 id="_5">❓ 常见面试问题</h3>
+<p><strong>Q1：Docker 和虚拟机有什么区别？</strong></p>
+<blockquote>
+<p>面试官问："Docker 和传统虚拟机有什么不同？"<br />
+你就说："Docker 容器共享宿主机内核，不需要每个容器一个操作系统，所以<strong>启动快（秒级 vs 分钟级）、资源占用小（MB vs GB）</strong>。虚拟机有独立的 Guest OS，隔离性更强，但资源开销大。Docker 适合微服务部署、CI/CD、开发环境一致性；虚拟机适合需要完整操作系统隔离的场景。"</p>
+</blockquote>
+<p><strong>Q2：Docker Compose 解决了什么问题？</strong></p>
+<blockquote>
+<p>面试官问："为什么微服务需要 Docker Compose？"<br />
+你就说："微服务拆成多个服务后，每个服务都要单独构建镜像、单独启动。Docker Compose 让你<strong>在一个 yml 文件中定义所有服务，一条命令启动整个系统</strong>。它解决了'启动顺序'（depends_on）、'网络通信'（容器名互通）、'环境变量管理'等问题。简单说：Docker 打包单个服务，Compose 编排所有服务。"</p>
+</blockquote>
+<p><strong>Q3：容器间怎么通信？localhost 为什么不行？</strong></p>
+<blockquote>
+<p>面试官问："Docker 容器之间怎么互相访问？"<br />
+你就说："每个容器有自己的网络命名空间，<code>localhost</code> 指向容器内部而不是宿主机。容器间通过 <strong>Docker 网络</strong>通信，使用<strong>容器名</strong>作为主机名。比如 user-service 调 Nacos，地址是 <code>nacos:8848</code> 而不是 <code>localhost:8848</code>。Docker Compose 会自动为所有服务创建同一个网络，容器名就是可解析的主机名。"</p>
+</blockquote>
+<p><strong>Q4：Dockerfile 的最佳实践？</strong></p>
+<blockquote>
+<p>面试官问："写 Dockerfile 有什么要注意的？"<br />
+你就说："①<strong>选择小体积基础镜像</strong>（如 alpine，只有 5MB）；②<strong>减少镜像层数</strong>（合并 RUN 命令）；③<strong>多阶段构建</strong>（编译环境用大镜像，运行环境用精简镜像）；④<strong>不要用 latest 标签</strong>（指定具体版本保证可重复性）；⑤<strong>.dockerignore 忽略无关文件</strong>（如 target/、.git/）。"</p>
+</blockquote>
+<hr />
+<h2 id="10">💾 最终存档 · 通关庆典（10 分钟）</h2>
+<h3 id="_6">✅ 本关成就解锁</h3>
+<ul>
+<li>[x] ⚔️ <strong>理解痛点</strong>：6 个终端窗口，手动启动太麻烦</li>
+<li>[x] 🗡️ <strong>Boss 战：Docker 化</strong>：容器打包 + Compose 编排</li>
+<li>[x] 🏃 <strong>实战：Dockerfile</strong>：5 个服务的容器化</li>
+<li>[x] 🏃 <strong>实战：docker-compose.yml</strong>：一条命令启动全部</li>
+<li>[x] 👻 <strong>隐藏 Boss</strong>：Docker 网络 + 启动顺序 + 端口冲突</li>
+</ul>
+<h3 id="_7">🏆 全课程通关成就</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>关卡</th>
+<th>成就</th>
+<th>时间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>逃离单体</td>
+<td>单体 → 双服务 + HTTP 通信</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>2</td>
+<td>服务注册</td>
+<td>4 个服务注册到 Nacos</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>3</td>
+<td>声明式调用</td>
+<td>Feign 替代 RestTemplate</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>4</td>
+<td>熔断降级</td>
+<td>别人挂了我不死</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>5</td>
+<td>动态配置</td>
+<td>改配置不用重启</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>6</td>
+<td>统一网关</td>
+<td>Gateway 统一入口</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>7</td>
+<td>链路追踪</td>
+<td>Zipkin 可视化调用链</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>8</td>
+<td>一键部署</td>
+<td>Docker Compose 一键启动</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">📦 最终装备栏</h3>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>用途</th>
+<th>获取关卡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RestTemplate</td>
+<td>HTTP 远程调用</td>
+<td>Level 1</td>
+</tr>
+<tr>
+<td>Nacos Client</td>
+<td>服务注册 + 发现</td>
+<td>Level 2</td>
+</tr>
+<tr>
+<td>Spring Cloud LoadBalancer</td>
+<td>客户端负载均衡</td>
+<td>Level 2</td>
+</tr>
+<tr>
+<td>OpenFeign</td>
+<td>声明式远程调用</td>
+<td>Level 3</td>
+</tr>
+<tr>
+<td>Resilience4j</td>
+<td>熔断降级</td>
+<td>Level 4</td>
+</tr>
+<tr>
+<td>Nacos Config</td>
+<td>动态配置中心</td>
+<td>Level 5</td>
+</tr>
+<tr>
+<td>Spring Cloud Gateway</td>
+<td>API 网关</td>
+<td>Level 6</td>
+</tr>
+<tr>
+<td>Micrometer Tracing + Zipkin</td>
+<td>链路追踪</td>
+<td>Level 7</td>
+</tr>
+<tr>
+<td>Docker + Docker Compose</td>
+<td>容器化部署</td>
+<td>Level 8</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">⭐ 最终技能树</h3>
+<div class="codehilite"><pre><span></span><code>                     Docker Compose（一键部署）
+                           ↑
+                      Zipkin（链路追踪）
+                           ↑
+                   Spring Cloud Gateway（统一网关）
+                           ↑
+                    Nacos Config（动态配置）
+                           ↑
+                    Resilience4j（熔断降级）
+                           ↑
+                      OpenFeign（声明式调用）
+                           ↑
+                    Nacos（服务注册发现）
+                           ↑
+              服务拆分 + RestTemplate（基础通信）
+                           ↑
+                   Spring Boot 基础（起点）
+</code></pre></div>
+
+<h3 id="_10">🎓 毕业总结</h3>
+<blockquote>
+<p>👨‍🏫 恭喜通关！🎉</p>
+<p>你现在经历了一个完整的微服务架构演进之路：</p>
+<p><strong>1. 单体阶段</strong> → 一个项目、一个 jar、所有人一起开发<br />
+<strong>2. 服务拆分</strong> → 按业务边界拆成独立服务<br />
+<strong>3. 基础设施</strong> → Nacos（注册 + 配置）、Gateway（路由 + 鉴权）<br />
+<strong>4. 通信优化</strong> → RestTemplate → OpenFeign<br />
+<strong>5. 容错处理</strong> → Resilience4j 熔断降级<br />
+<strong>6. 运维工具</strong> → Zipkin 追踪、Docker 部署</p>
+<p>你学会的不是 Spring Cloud 的 API，而是<strong>微服务架构要解决什么问题、有哪些经典方案</strong>。</p>
+<p>以后你在任何公司、任何技术栈（Spring Cloud/Dubbo/K8s）中都会发现：<strong>问题一样，方案大同小异。</strong></p>
+</blockquote>
+<h3 id="_11">💡 最后一句话</h3>
+<blockquote>
+<p><strong>微服务不是为了把代码拆开，是为了把风险拆开、把团队拆开、把部署拆开。</strong><br />
+但记住——<strong>微服务是手段，不是目的。</strong> 一个单体能解决的问题，不要强行上微服务。</p>
+</blockquote>
+<hr />
+<h2 id="ai">📎 附：本课 AI 提示词汇总</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>提示词用途</th>
+<th>产出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 1</td>
+<td>生成 Dockerfile</td>
+<td>5 个 Dockerfile</td>
+</tr>
+<tr>
+<td>Step 2</td>
+<td>生成 docker-compose.yml</td>
+<td>完整 docker-compose.yml</td>
+</tr>
+<tr>
+<td>Step 3</td>
+<td>验证容器启动</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">🆘 救命通道</h2>
+<ul>
+<li><strong>Docker 命令记不住？</strong> <code>docker --help</code> 或 <code>docker compose --help</code></li>
+<li><strong>容器启动失败？</strong> <code>docker compose logs 服务名</code> 看错误日志</li>
+<li><strong>端口被占用？</strong> <code>lsof -i :端口</code> 找到进程，停掉或换端口</li>
+<li><strong>Nacos 连接不上？</strong> 确认 <code>docker compose ps</code> 中 nacos 状态是 Up</li>
+</ul>
+<hr />
+<blockquote>
+<p>🎊 <strong>全课程完结！你现在是一个合格的微服务入门选手了！</strong></p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

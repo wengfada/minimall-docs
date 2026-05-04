@@ -1,0 +1,422 @@
+/* ============================================
+   MiniMall 教案主题样式
+   ============================================ */
+
+:root {
+  --primary: #2563eb;
+  --primary-light: #3b82f6;
+  --bg: #f8fafc;
+  --sidebar-bg: #1e293b;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active: #2563eb;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --card-bg: #ffffff;
+  --code-bg: #0f172a;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+/* ========== Layout ========== */
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ========== Sidebar ========== */
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-header h2 {
+  font-size: 20px;
+  color: #fff;
+  margin: 0;
+}
+
+.sidebar-header .subtitle {
+  font-size: 13px;
+  color: var(--sidebar-text);
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+.sidebar-section {
+  padding: 12px 0;
+}
+
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.35);
+  padding: 8px 20px 4px;
+  font-weight: 600;
+}
+
+.sidebar a {
+  display: block;
+  padding: 8px 20px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar a:hover {
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+}
+
+.sidebar a.active {
+  background: rgba(37,99,235,0.15);
+  color: #fff;
+  border-left-color: var(--sidebar-active);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar-footer a {
+  font-size: 13px;
+  padding: 4px 0;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ========== Content ========== */
+
+.content {
+  flex: 1;
+  max-width: 860px;
+  padding: 40px 48px 80px;
+  margin: 0 auto;
+}
+
+/* ========== Hero (首页) ========== */
+
+.hero {
+  text-align: center;
+  padding: 60px 0 40px;
+}
+
+.hero h1 {
+  font-size: 36px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 16px;
+}
+
+.hero-desc {
+  font-size: 18px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+/* ========== Card Grid ========== */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.2s;
+}
+
+.card:hover {
+  border-color: var(--primary-light);
+  box-shadow: 0 4px 12px rgba(37,99,235,0.1);
+  transform: translateY(-1px);
+}
+
+.card-icon {
+  font-size: 32px;
+  width: 48px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.card-body h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.card-body p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.section-title {
+  margin: 40px 0 0;
+}
+
+.section-title h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ========== Markdown Body ========== */
+
+.markdown-body h1 {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 32px 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+.markdown-body h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 28px 0 12px;
+  color: var(--primary);
+}
+
+.markdown-body h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 24px 0 8px;
+}
+
+.markdown-body p {
+  margin: 12px 0;
+}
+
+.markdown-body ul, .markdown-body ol {
+  margin: 12px 0;
+  padding-left: 24px;
+}
+
+.markdown-body li {
+  margin: 4px 0;
+}
+
+.markdown-body a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+
+.markdown-body blockquote {
+  border-left: 4px solid var(--primary);
+  background: #eff6ff;
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.markdown-body blockquote p {
+  margin: 4px 0;
+}
+
+.markdown-body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+.markdown-body th {
+  background: #f1f5f9;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+}
+
+.markdown-body td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+}
+
+.markdown-body tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 2px solid var(--border);
+  margin: 32px 0;
+}
+
+/* ========== Code ========== */
+
+.markdown-body code {
+  font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #e11d48;
+}
+
+.markdown-body pre {
+  background: var(--code-bg);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  overflow-x: auto;
+  position: relative;
+}
+
+.markdown-body pre code {
+  background: none;
+  color: #e2e8f0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Pygments syntax highlighting */
+.codehilite { background: var(--code-bg); border-radius: 8px; padding: 16px 20px; margin: 16px 0; overflow-x: auto; }
+.codehilite pre { margin: 0; padding: 0; background: none; }
+.codehilite .k { color: #c084fc; }  /* keyword */
+.codehilite .kt { color: #c084fc; } /* keyword type */
+.codehilite .nf { color: #60a5fa; } /* function */
+.codehilite .na { color: #f472b6; } /* name attribute */
+.codehilite .s { color: #34d399; }  /* string */
+.codehilite .s2 { color: #34d399; } /* string double */
+.codehilite .se { color: #34d399; } /* string escape */
+.codehilite .c1 { color: #64748b; font-style: italic; } /* comment */
+.codehilite .cm { color: #64748b; font-style: italic; }
+.codehilite .mi { color: #fbbf24; } /* integer */
+.codehilite .mf { color: #fbbf24; } /* float */
+.codehilite .o { color: #94a3b8; }  /* operator */
+.codehilite .p { color: #94a3b8; }  /* punctuation */
+.codehilite .cp { color: #f59e0b; } /* comment preproc */
+.codehilite .err { color: #ef4444; } /* error */
+.codehilite .kn { color: #c084fc; } /* keyword namespace */
+.codehilite .nd { color: #60a5fa; } /* decorator */
+
+/* ========== Images ========== */
+
+.markdown-body img {
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+
+/* ========== Footer ========== */
+
+.page-footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.page-footer p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ========== Responsive ========== */
+
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .content {
+    padding: 24px 20px 60px;
+    max-width: 100%;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .markdown-body h1 {
+    font-size: 24px;
+  }
+
+  .markdown-body h2 {
+    font-size: 20px;
+  }
+}
+
+/* ========== Mobile menu toggle ========== */
+
+@media (max-width: 768px) {
+  body::before {
+    content: "☰";
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    font-size: 24px;
+    background: var(--sidebar-bg);
+    color: #fff;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+}

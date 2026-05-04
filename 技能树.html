@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌳 微服务勇者 · 技能树 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="_1">🌳 微服务勇者 · 技能树</h1>
+<blockquote>
+<p>每通关一层 dungeon，你将解锁新的技能和装备。<br />
+技能环环相扣，建议按顺序挑战。</p>
+</blockquote>
+<hr />
+<h2 id="_2">🗺️ 完整路线图</h2>
+<div class="codehilite"><pre><span></span><code>Level 8: Docker Compose ────────────── 一键部署全家桶
+                                         ↑
+Level 7: Zipkin 链路追踪 ───────────── 调用链可视化
+                                         ↑
+Level 6: Spring Cloud Gateway ──────── 统一入口+鉴权
+                                         ↑
+Level 5: Nacos 配置中心 ────────────── 配置动态刷新
+                                         ↑
+Level 4: Resilience4j 熔断降级 ─────── 服务容错
+                                         ↑
+Level 3: OpenFeign ─────────────────── 声明式远程调用
+                                         ↑
+Level 2: Nacos 注册中心 ────────────── 服务自动发现
+                                         ↑
+Level 1: 服务拆分 + RestTemplate ──── 基础通信（起点）
+</code></pre></div>
+
+<hr />
+<h2 id="_3">📊 关卡解锁详情</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>关卡名</th>
+<th>新技能</th>
+<th>新装备</th>
+<th>🗡️ Boss</th>
+<th>❤️</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>逃离单体</td>
+<td>服务拆分、HTTP通信</td>
+<td>RestTemplate</td>
+<td>单体巨兽、通信之墙</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>服务注册</td>
+<td>服务发现与注册</td>
+<td>Nacos Client</td>
+<td>硬编码魔王</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>声明式调用</td>
+<td>声明式远程调用</td>
+<td>OpenFeign</td>
+<td>模板地狱</td>
+<td>3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>容错保护</td>
+<td>熔断降级</td>
+<td>Resilience4j</td>
+<td>雪崩之主</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>动态配置</td>
+<td>配置中心</td>
+<td>Nacos Config</td>
+<td>重启恶魔</td>
+<td>3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>统一网关</td>
+<td>路由转发、鉴权过滤</td>
+<td>Spring Cloud Gateway</td>
+<td>端口迷宫</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>链路追踪</td>
+<td>分布式追踪</td>
+<td>Micrometer + Zipkin</td>
+<td>混沌之链</td>
+<td>3</td>
+</tr>
+<tr>
+<td>8</td>
+<td>一键部署</td>
+<td>容器化编排</td>
+<td>Docker Compose</td>
+<td>启动地狱</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_4">🔗 技能依赖关系</h2>
+<div class="codehilite"><pre><span></span><code>Level 1: 无依赖（起点！零基础也能来）
+Level 2: 需要 Level 1（得有服务才能注册）
+Level 3: 需要 Level 2（Feign 依赖服务发现）
+Level 4: 需要 Level 3（有调用链才有熔断）
+Level 5: 需要 Level 2（配置中心前提是服务已注册）
+Level 6: 需要 Level 2（网关把请求路由到注册服务）
+Level 7: 需要 Level 3+4（追踪需要调用链+容错）
+Level 8: 需要全部（Docker 打包所有服务）
+</code></pre></div>
+
+<hr />
+<h2 id="_5">📦 装备进化史</h2>
+<table>
+<thead>
+<tr>
+<th>装备</th>
+<th>获得关卡</th>
+<th>用途</th>
+<th>后期替换</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RestTemplate</td>
+<td>Level 1</td>
+<td>发 HTTP 请求调其他服务</td>
+<td>Level 3 被 Feign 替代</td>
+</tr>
+<tr>
+<td>Nacos Client</td>
+<td>Level 2</td>
+<td>服务注册 + 心跳检测</td>
+<td>-</td>
+</tr>
+<tr>
+<td>OpenFeign</td>
+<td>Level 3</td>
+<td>像调本地方法一样调远程</td>
+<td>替代 RestTemplate</td>
+</tr>
+<tr>
+<td>Resilience4j</td>
+<td>Level 4</td>
+<td>熔断器 + 降级回退</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Nacos Config</td>
+<td>Level 5</td>
+<td>配置统一管理 + 动态刷新</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Spring Cloud Gateway</td>
+<td>Level 6</td>
+<td>路由转发 + 鉴权过滤器</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Micrometer + Zipkin</td>
+<td>Level 7</td>
+<td>追踪每个请求的完整调用链</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Docker Compose</td>
+<td>Level 8</td>
+<td>一条命令启动所有服务</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>💡 <strong>注意：</strong> RestTemplate 虽然 Level 3 就被 Feign 替代了，但它是你理解"远程调用"的最直观方式——先学会走，再学跑。</p>
+</blockquote>
+<hr />
+<h2 id="_6">🏆 成就系统</h2>
+<table>
+<thead>
+<tr>
+<th>成就名</th>
+<th>获得条件</th>
+<th>关卡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🥇 拆解大师</td>
+<td>成功把单体拆成两个独立服务</td>
+<td>1</td>
+</tr>
+<tr>
+<td>🥇 通信新手</td>
+<td>用 HTTP 让两个服务通话</td>
+<td>1</td>
+</tr>
+<tr>
+<td>🥇 告别硬编码</td>
+<td>再也不用写 IP 地址了</td>
+<td>2</td>
+</tr>
+<tr>
+<td>🥇 声明式选手</td>
+<td>用 Feign 替代 RestTemplate</td>
+<td>3</td>
+</tr>
+<tr>
+<td>🥇 不死小强</td>
+<td>一个服务挂了不影响整体</td>
+<td>4</td>
+</tr>
+<tr>
+<td>🥇 不停机选手</td>
+<td>改配置不用重启</td>
+<td>5</td>
+</tr>
+<tr>
+<td>🥇 看门人</td>
+<td>所有请求从网关走</td>
+<td>6</td>
+</tr>
+<tr>
+<td>🥇 侦探</td>
+<td>能用 Zipkin 查调用链</td>
+<td>7</td>
+</tr>
+<tr>
+<td>🥇 一键启动</td>
+<td>一条命令启动全部</td>
+<td>8</td>
+</tr>
+<tr>
+<td>👑 微服务勇者</td>
+<td>通关全部 8 层</td>
+<td>全通</td>
+</tr>
+</tbody>
+</table>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

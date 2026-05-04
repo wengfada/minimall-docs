@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 MiniMall 知识图谱 - MiniMall 微服务教程</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>🏪 MiniMall</h2>
+      <p class="subtitle">微服务勇者传说</p>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">入门</div>
+      <a href="环境准备指南.html" class="">🛠️ 环境准备指南</a>
+    </div>
+    <div class="sidebar-section">
+      <div class="section-label">课程</div>
+      
+<a href="课程1-为什么要拆.html" class="">🏗️ Level 1：逃离单体</a>
+<a href="课程2-别写死了.html" class="">📖 Level 2：服务注册</a>
+<a href="课程3-OpenFeign.html" class="">📞 Level 3：声明式调用</a>
+<a href="课程4-熔断降级.html" class="">🛡️ Level 4：容错保护</a>
+<a href="课程5-配置中心.html" class="">⚙️ Level 5：动态配置</a>
+<a href="课程6-网关.html" class="">🚪 Level 6：统一网关</a>
+<a href="课程7-链路追踪.html" class="">🔍 Level 7：链路追踪</a>
+<a href="课程8-一键部署.html" class="">🐳 Level 8：一键部署</a>
+
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </aside>
+  <main class="content">
+    <article class="markdown-body">
+      <h1 id="minimall">🧠 MiniMall 知识图谱</h1>
+<blockquote>
+<p>整个课程的概念关系图。</p>
+<p>每个知识点不是孤立的——它们通过"问题链"串联起来：<br />
+一个问题解决了 → 必然带来一个新问题 → 下一个知识点来解决。</p>
+</blockquote>
+<hr />
+<h2 id="_1">🌊 问题驱动链（核心路线）</h2>
+<div class="codehilite"><pre><span></span><code>【起点】单体架构
+    │  问题是：
+    │  ① 不能独立扩容 → 浪费钱
+    │  ② 改A可能坏B → 不敢上线
+    ▼
+① 服务拆分 + RestTemplate（Level 1）
+    │  解决了：独立部署、独立扩容
+    │  带来了新问题：IP写死，换了就崩
+    ▼
+② Nacos 注册中心（Level 2）
+    │  解决了：不写IP，通过服务名调用
+    │  带来了新问题：每次写RestTemplate好麻烦
+    ▼
+③ OpenFeign（Level 3）
+    │  解决了：像调本地方法一样调远程
+    │  带来了新问题：远程服务挂了，我也跟着死
+    ▼
+④ Resilience4j 熔断降级（Level 4）
+    │  解决了：别人挂了我不死，优雅降级
+    │  带来了新问题：配置散落各处，改配置要重启
+    ▼
+⑤ Nacos 配置中心（Level 5）
+    │  解决了：配置统一管理，动态刷新
+    │  带来了新问题：6个服务6个端口，记不住
+    ▼
+⑥ Spring Cloud Gateway（Level 6）
+    │  解决了：统一入口，路由转发，鉴权过滤
+    │  带来了新问题：调用链混乱，出问题不好查
+    ▼
+⑦ Zipkin 链路追踪（Level 7）
+    │  解决了：每个请求的完整路径一目了然
+    │  带来了新问题：每次启动开6个窗口，烦
+    ▼
+⑧ Docker Compose（Level 8）
+        解决了：一条命令启动全部
+        通关！
+</code></pre></div>
+
+<hr />
+<h2 id="_2">🔗 概念依赖关系</h2>
+<div class="codehilite"><pre><span></span><code>Level 1: 服务拆分 + RestTemplate
+    ├── 前提：Java, Spring Boot 基础
+    ├── 产出：两个独立服务 + HTTP通信
+    └── 为L2准备：有服务才能注册
+
+Level 2: Nacos 注册中心
+    ├── 依赖：服务已拆分（L1）
+    ├── 产出：服务自动注册发现，告别硬编码
+    ├── 为L3准备：Feign需要服务发现
+    ├── 为L5准备：配置中心需要注册中心
+    └── 为L6准备：网关路由到注册服务
+
+Level 3: OpenFeign
+    ├── 依赖：Nacos（L2）
+    ├── 产出：声明式远程调用
+    └── 为L4准备：有调用链才有熔断
+
+Level 4: Resilience4j
+    ├── 依赖：Feign（L3）
+    ├── 产出：熔断降级，容错保护
+    └── 为L7准备：链路追踪需要调用链
+
+Level 5: Nacos 配置中心
+    ├── 依赖：Nacos注册（L2）
+    └── 产出：动态配置刷新
+
+Level 6: Spring Cloud Gateway
+    ├── 依赖：Nacos（L2）
+    ├── 产出：统一网关，路由鉴权
+    └── 为L7准备：网关是追踪入口
+
+Level 7: Zipkin 链路追踪
+    ├── 依赖：Feign（L3）+ Resilience4j（L4）+ Gateway（L6）
+    └── 产出：调用链可视化
+
+Level 8: Docker Compose
+    └── 依赖：全部（L1-L7）
+        产出：一键启动全家桶
+</code></pre></div>
+
+<hr />
+<h2 id="_3">🧩 概念分类速览</h2>
+<h3 id="docker">基础设施类（跑在 Docker 里）</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>端口</th>
+<th>作用</th>
+<th>生活比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nacos 注册中心</strong></td>
+<td>8848</td>
+<td>服务注册+发现</td>
+<td>📖 <strong>电话本</strong>——记着所有人的号码</td>
+</tr>
+<tr>
+<td><strong>Nacos 配置中心</strong></td>
+<td>8848</td>
+<td>配置统一管理</td>
+<td>📋 <strong>公告栏</strong>——一贴所有人都看到</td>
+</tr>
+<tr>
+<td><strong>Zipkin</strong></td>
+<td>9411</td>
+<td>链路追踪</td>
+<td>📹 <strong>监控摄像头</strong>——看请求走了哪些服务</td>
+</tr>
+<tr>
+<td><strong>Docker Compose</strong></td>
+<td>-</td>
+<td>容器编排</td>
+<td>🔘 <strong>一键启动开关</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">通信类（写在代码里）</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>作用</th>
+<th>生活比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RestTemplate</strong></td>
+<td>手动发 HTTP 请求</td>
+<td>📦 <strong>自己写快递单</strong>——麻烦但直观</td>
+</tr>
+<tr>
+<td><strong>OpenFeign</strong></td>
+<td>声明式远程调用</td>
+<td>🚚 <strong>快递上门取件</strong>——不用自己写单</td>
+</tr>
+<tr>
+<td><strong>Spring Cloud Gateway</strong></td>
+<td>API 网关</td>
+<td>🚪 <strong>小区大门</strong>——所有进出必须经过</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">容错类（保护机制）</h3>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>作用</th>
+<th>生活比喻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>熔断（Circuit Breaker）</strong></td>
+<td>防止连锁故障</td>
+<td>🔌 <strong>保险丝</strong>——电流过大自动断</td>
+</tr>
+<tr>
+<td><strong>降级（Fallback）</strong></td>
+<td>提供备用响应</td>
+<td>🛞 <strong>备胎</strong>——爆了还能走</td>
+</tr>
+<tr>
+<td><strong>限流（Rate Limiter）</strong></td>
+<td>防止流量冲垮</td>
+<td>🚧 <strong>收费站</strong>——每单位时间放行 N 辆车</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_6">📊 按功能维度分类</h2>
+<div class="codehilite"><pre><span></span><code>              服务注册发现 ←──── Nacos (L2)
+              /
+Spring Boot 应用 ──→ 服务间通信 ←── RestTemplate (L1) → OpenFeign (L3)
+              \                  /
+               配置管理 ←── Nacos Config (L5)
+
+               容错保护 ←── Resilience4j (L4)
+
+               统一入口 ←── Spring Cloud Gateway (L6)
+
+               链路追踪 ←── Zipkin (L7)
+
+               一键部署 ←── Docker Compose (L8)
+</code></pre></div>
+
+<hr />
+<h2 id="_7">🎯 核心矛盾线</h2>
+<p>整个课程围绕一条主线展开：</p>
+<div class="codehilite"><pre><span></span><code><span class="w">    </span><span class="o">[</span><span class="n">单体太耦合</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">拆成服务</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">通信麻烦</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">服务发现</span><span class="o">]</span>
+<span class="w">         </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">调用更爽</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">挂了怎么办</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">熔断降级</span><span class="o">]</span>
+<span class="w">         </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">配置难管</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">配置中心</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">入口混乱</span><span class="o">]</span>
+<span class="w">         </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">API网关</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">调用链乱</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">链路追踪</span><span class="o">]</span>
+<span class="w">         </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">启动烦</span><span class="o">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="o">[</span><span class="n">一键部署</span><span class="o">]</span>
+</code></pre></div>
+
+<blockquote>
+<p>每个阶段都是"发现问题 → 引入方案 → 带来新问题 → 再解决"的循环。<br />
+学完 8 关，你就完整走了一遍<strong>微服务架构的演进之路</strong>。</p>
+</blockquote>
+    </article>
+    <footer class="page-footer">
+      <p>MiniMall 微服务教学项目 · 共 8 课</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
